@@ -32,12 +32,12 @@ logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="%(asctime)s %
 log = logging.getLogger("nux_mg30_mcp")
 
 dev = MG30()
-mcp = FastMCP("nux-mg30")
+mcp = FastMCP("nux-gen2-mcp")
 DEBUG = os.environ.get("MG30_DEBUG_TOOLS") == "1"
 
 
 def tool(debug: bool = False):
-    """Register an MCP tool that returns errors as text instead of raising."""
+    """Serialize complete device operations and propagate failures to MCP."""
     def deco(f):
         @functools.wraps(f)
         def wrapper(*a, **kw):
@@ -68,6 +68,75 @@ def _subdir(name: str) -> Path:
 
 
 # ---------------------------------------------------------------- connection
+@tool()
+def save_signal_chain(preset: str, order: list[str]) -> str:
+    """Save all twelve block positions in every part of the guarded scratch preset.
+    Use wah, comp, efx, amp, eq, ng, mod, dly, rvb, ir, sendreturn, vol once each.
+    Does not configure parallel routing. Verifies all stored payloads."""
+    return _dump(dev.save_signal_chain(preset, order))
+
+
+@tool()
+def select_custom_ir(slot: int) -> str:
+    """Select the current preset's corresponding IR slot; readback, no preset save."""
+    return _dump(dev.select_custom_ir(slot))
+
+
+@tool()
+def list_nam_slots() -> str:
+    """Read names/raw metadata of the ten NAM slots; no model writes."""
+    from .nam import slot_info
+    dev.ensure()
+    return _dump([slot_info(dev.transport, slot) for slot in range(10)])
+
+
+@tool()
+def list_ir_slots(first: int = 0, last: int = 127) -> str:
+    """Enumerate IR names/status; inclusive zero-based slot bounds."""
+    from .ir import IRReader, validate_slot
+    validate_slot(first); validate_slot(last)
+    if first > last:
+        raise ValueError('first must be <= last')
+    dev.ensure()
+    reader = IRReader(dev.transport)
+    return _dump([reader.metadata(s) for s in range(first, last+1)])
+
+
+@tool()
+def prepare_ir(source: str, output: str, normalization: str = 'spectral') -> str:
+    """Prepare WAV locally; never alters original. Graph is a neutral placeholder.
+    Native resampling is not bit-identical to QuickTone. Output must not exist."""
+    from .ir_conversion import prepare_ir as prepare
+    return _dump(prepare(source, output, normalization))
+
+
+@tool()
+def upload_ir(slot: int, prepared_file: str, name: str, backup_file: str) -> str:
+    """Upload only to MG30_SCRATCH_IR, back up first and verify every byte.
+    Requires a previously prepared native IR and a new backup filename."""
+    from .ir import IRReader
+    from .ir_conversion import load_prepared
+    main_data, graph = load_prepared(prepared_file)
+    dev.ensure()
+    return _dump(IRReader(dev.transport).upload(slot, main_data, graph, name, backup_file))
+
+
+@tool()
+def ir_slot_info(slot: int) -> str:
+    """Read IR metadata for a zero-based slot (0..127); does not write the device."""
+    from .ir import IRReader
+    dev.ensure()
+    return _dump(IRReader(dev.transport).metadata(slot))
+
+
+@tool()
+def backup_ir(slot: int) -> str:
+    """Read complete raw IR data for one slot. Returns JSON; upload remains disabled."""
+    from .ir import IRReader
+    dev.ensure()
+    return _dump(IRReader(dev.transport).backup(slot))
+
+
 @tool()
 def inspect_asset(filename: str) -> str:
     """Inspect local WAV IR or JSON NAM metadata without changing the file or device.

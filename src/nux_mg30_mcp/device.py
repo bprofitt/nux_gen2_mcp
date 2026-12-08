@@ -372,6 +372,42 @@ class MG30:
     def select_scene(self, scene: int) -> dict[str, Any]:
         raise NotImplementedError('GEN2 scene switching disabled: reference CC79 failed live readback qualification')
 
+    def save_signal_chain(self, preset: int | str, order: list[str]) -> dict[str, Any]:
+        """Set serial order in all three stored parts using qualified preset writes.
+
+        This does not alter routing flags; parallel topology is not exposed.
+        The existing persistent scratch guard applies before reads or writes.
+        """
+        program = P.preset_program(preset)
+        if not isinstance(order, list) or len(order) != len(P.CHAIN_NAMES) or set(order) != set(P.CHAIN_NAMES):
+            raise ValueError('Chain must contain each of the twelve block names exactly once')
+        if os.environ.get('MG30_SCRATCH_PRESET') != P.preset_name(program):
+            raise RuntimeError('Chain writes limited to MG30_SCRATCH_PRESET')
+        self.ensure()
+        edits = {slot: P.CHAIN_NAMES.index(name) for slot, name in zip(P.CHAIN_SLOTS, order)}
+        parts = [P.set_slots(part, edits) for part in self.read_preset(P.CMD_PRESET, program)]
+        result = self.write_preset(program, parts)
+        return {**result, 'chain': order, 'parts_updated': [0, 1, 2], 'parallel_routing': 'unqualified'}
+
+    def select_custom_ir(self, slot: int) -> dict[str, Any]:
+        """Select the current preset's custom IR, without saving the preset.
+
+        QuickTone uses current-program index for per-preset IR import. Arbitrary
+        cross-slot assignment and the separate collection bank are unqualified.
+        """
+        from .ir import IRReader, validate_slot
+        validate_slot(slot)
+        self.ensure()
+        self.refresh_position()
+        if self.current_program != slot:
+            raise ValueError('Custom IR slot must match current preset; select its preset first')
+        metadata = IRReader(self.transport).metadata(slot)
+        if metadata['status'] != 1:
+            raise ValueError('Custom IR slot is empty or has unknown status')
+        self.set_model('ir', 'Third-party')
+        return {'preset': P.preset_name(slot), 'ir_slot': slot, 'name': metadata['name'],
+                'model': 20, 'verified': True, 'saved': False}
+
     def apply_patch(self, patch: dict[str, Any]) -> list[str]:
         """Validate the entire patch before sending any changes."""
         self.ensure()

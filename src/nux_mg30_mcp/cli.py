@@ -15,10 +15,33 @@ def main(argv=None):
     parser.add_argument('--capture', help='Private directory for JSONL TX/RX and binary SysEx')
     sub = parser.add_subparsers(dest='command', required=True)
     sub.add_parser('ports')
+    sub.add_parser('nam-list')
     inspect = sub.add_parser('inspect-asset')
     inspect.add_argument('file')
+    ir = sub.add_parser('ir-info')
+    ir.add_argument('slot', type=int)
+    ir_select = sub.add_parser('ir-select')
+    ir_select.add_argument('slot', type=int)
+    ir_backup = sub.add_parser('ir-backup')
+    ir_backup.add_argument('slot', type=int)
+    ir_backup.add_argument('output')
+    ir_test = sub.add_parser('ir-qualify-delta')
+    ir_test.add_argument('slot', type=int)
+    ir_test.add_argument('backup')
+    ir_list = sub.add_parser('ir-list')
+    ir_list.add_argument('--first', type=int, default=0)
+    ir_list.add_argument('--last', type=int, default=127)
+    convert = sub.add_parser('ir-prepare')
+    convert.add_argument('source'); convert.add_argument('output')
+    convert.add_argument('--normalization', choices=['spectral', 'peak', 'none'], default='spectral')
+    upload = sub.add_parser('ir-upload')
+    upload.add_argument('slot', type=int); upload.add_argument('prepared')
+    upload.add_argument('--name', required=True); upload.add_argument('--backup', required=True)
     sub.add_parser('connect')
     sub.add_parser('state')
+    chain = sub.add_parser('save-chain')
+    chain.add_argument('preset')
+    chain.add_argument('order', nargs=12)
     patch = sub.add_parser('patch')
     patch.add_argument('file')
     scene = sub.add_parser('scene')
@@ -52,7 +75,10 @@ def main(argv=None):
     probe.add_argument('--retries', type=int, choices=range(4), default=0)
     args = parser.parse_args(argv)
     try:
-        if args.command == 'inspect-asset':
+        if args.command == 'ir-prepare':
+            from .ir_conversion import prepare_ir
+            result = prepare_ir(args.source, args.output, args.normalization)
+        elif args.command == 'inspect-asset':
             from .assets import inspect_asset
             result = inspect_asset(args.file)
         elif args.command == 'ports':
@@ -67,9 +93,38 @@ def main(argv=None):
                 dev.connect(args.port)
                 if args.command == 'connect':
                     result = {'identity': dev.identity, 'qualification': dict(dev.qualification)}
+                elif args.command == 'nam-list':
+                    from .nam import slot_info
+                    result = [slot_info(dev.transport, slot) for slot in range(10)]
+                elif args.command == 'ir-select':
+                    result = dev.select_custom_ir(args.slot)
+                elif args.command in ('ir-info', 'ir-backup', 'ir-qualify-delta', 'ir-list', 'ir-upload'):
+                    from .ir import IRReader
+                    reader = IRReader(dev.transport)
+                    if args.command == 'ir-info':
+                        result = reader.metadata(args.slot)
+                    elif args.command == 'ir-list':
+                        from .ir import validate_slot
+                        validate_slot(args.first); validate_slot(args.last)
+                        if args.first > args.last:
+                            raise ValueError('first must be <= last')
+                        result = [reader.metadata(s) for s in range(args.first, args.last+1)]
+                    elif args.command == 'ir-upload':
+                        from .ir_conversion import load_prepared
+                        main_data, graph = load_prepared(args.prepared)
+                        result = reader.upload(args.slot, main_data, graph, args.name, args.backup)
+                    elif args.command == 'ir-qualify-delta':
+                        result = reader.qualify_delta(args.slot, args.backup)
+                    else:
+                        result = reader.backup(args.slot)
+                        with Path(args.output).open('x') as stream:
+                            json.dump(result, stream, indent=2)
+                        result = {'backup': args.output, 'sha256': result['sha256']}
                 elif args.command == 'state':
                     result = {'preset': P.preset_name(dev.current_program), 'scene': dev.scene,
                               'blocks': dev.snapshot()}
+                elif args.command == 'save-chain':
+                    result = dev.save_signal_chain(args.preset, args.order)
                 elif args.command == 'preset':
                     parts = dev.read_current() if args.preset == 'current' else dev.read_preset(P.CMD_PRESET, P.preset_program(args.preset))
                     result = {'identity': dev.identity, 'parts': parts, 'decoded': [dev.decode(d) for d in parts]}

@@ -50,6 +50,11 @@ def inspect_asset(filename: str) -> dict:
         result.update(kind='nam', architecture=model.get('architecture'),
                       version=model.get('version'), sample_rate=model.get('sample_rate'),
                       config=model.get('config'), weight_count=len(weights) if isinstance(weights, list) else None)
+        from .nam import inspect_model_constraints
+        result['gen2_constraints'] = inspect_model_constraints(model)
+    elif path.suffix.lower() == '.namb':
+        from .nam import inspect_namb
+        result.update(inspect_namb(raw))
     else:
-        raise ValueError('Supported inspection formats: .wav, .nam (JSON)')
+        raise ValueError('Supported inspection formats: .wav, .nam (JSON), .namb')
     return result

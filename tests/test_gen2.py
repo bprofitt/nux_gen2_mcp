@@ -98,3 +98,29 @@ def test_persistent_write_guard_sends_nothing(monkeypatch):
     with pytest.raises(RuntimeError, match='limited'):
         d.write_preset(127, [fixture(f'current{i}') for i in range(3)])
     assert not d.transport.sent
+
+
+def test_chain_validation_and_guard_precede_io(monkeypatch):
+    d = MG30()
+    with pytest.raises(ValueError, match='twelve'):
+        d.save_signal_chain('32D', ['amp'] * 12)
+    monkeypatch.delenv('MG30_SCRATCH_PRESET', raising=False)
+    with pytest.raises(RuntimeError, match='limited'):
+        d.save_signal_chain('32D', P.CHAIN_NAMES)
+
+
+def test_chain_changes_only_requested_slots(monkeypatch):
+    monkeypatch.setenv('MG30_SCRATCH_PRESET', '32D')
+    d = MG30()
+    original = [fixture(f'current{i}') for i in range(3)]
+    monkeypatch.setattr(d, 'ensure', lambda: None)
+    monkeypatch.setattr(d, 'read_preset', lambda *args: original)
+    captured = []
+    monkeypatch.setattr(d, 'write_preset', lambda p, parts: captured.extend(parts) or {'verified': True})
+    order = list(reversed(P.CHAIN_NAMES))
+    result = d.save_signal_chain('32D', order)
+    assert result['verified'] and result['parts_updated'] == [0, 1, 2]
+    for before, after in zip(original, captured):
+        assert P.get_chain(after) == order
+        restored = P.set_slots(after, {k: P.get_slot(before, k) for k in P.CHAIN_SLOTS})
+        assert restored == before

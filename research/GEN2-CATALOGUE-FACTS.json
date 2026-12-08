@@ -1,0 +1,4846 @@
+{
+  "source": "QuickTone 2.6.7.16 original MG-30 panel resource at file offset 0x6897190",
+  "qualification": "UI facts only; dispatch IDs, units and selectors unqualified",
+  "models": [
+    {
+      "resource_label": "1. 6-BAND EQ",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "1. ANALOG DELAY",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "DLY_RATE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "DLY_ECHO",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 32,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "DLY_INTEN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 36,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "1. CE-1",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "MOD_INTEN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "MOD_DEPTH",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "MOD_RATE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 20,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "1. CLYDE",
+      "wire_model_id": null,
+      "controls": []
+    },
+    {
+      "resource_label": "1. DISTORTION+",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_OUTPUT",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 90,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_SENSITIVITY",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "1. JAZZ CLEAN",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 35,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 45,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 70,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 65,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 65,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "1. NOISE GATE",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "GATE_SENS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 20,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "GATE_DECAY",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "1. ROOM",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "RVB_DECAY",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 71,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "RVB_TONE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 69,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "RVB_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 38,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "1. ROSE COMP",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "CMP_SUSTAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 35,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "CMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 53,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "10. CRUNCH",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_VOLUME",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 11,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_TONE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 79,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 56,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "10. PLEXI 100",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 69,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 57,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 43,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 40,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 71,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_PRES",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 78,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_BIAS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 51,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 51,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "10. U-VIBE",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "MOD_SPEED",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 66,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "MOD_VOLUME",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 78,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "MOD_INTEN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 40,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "11. MUFF FUZZ",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_VOLUME",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 40,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_TONE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 39,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_SUSTAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 55,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "11. PLEXI 45",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 86,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 59,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 37,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 49,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 80,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_PRES",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 80,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_BIAS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 62,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 51,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "11. TREMOLO",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "MOD_RATE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 65,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "MOD_DEPTH",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 18,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "12. BRIT 800",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 71,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 33,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 60,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 60,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 77,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_PRES",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 67,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_BIAS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 43,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "12. KATANA",
+      "wire_model_id": null,
+      "controls": []
+    },
+    {
+      "resource_label": "12. ROTARY SPEAKER",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "MOD_BALANCE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 32,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "MOD_SPEED",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 62,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "13. 1987 X 50",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 78,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 53,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 61,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 48,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 64,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_PRES",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 75,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_BIAS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 58,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "13. HARMONIST",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 2,
+          "label_key": "MOD_HARMO",
+          "ui_min": 0,
+          "ui_max": 9,
+          "ui_default": 0,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "MOD_BLEND",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 100,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "13. ST SINGER",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_VOLUME",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 33,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 39,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_FILTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 66,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "14. RED FUZZ",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 33,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_TONE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 39,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_OUTPUT",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 66,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "14. SCH-1",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "MOD_RATE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 61,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "MOD_DEPTH",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 30,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "MOD_TONE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "14. SLO 100",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 57,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 63,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 65,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 64,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 70,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_PRES",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 81,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_BIAS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 49,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 51,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "15. FIREMAN HBE",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 61,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 55,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 45,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 56,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 60,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_PRES",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 62,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_BIAS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 53,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "15. FULL-OD HP",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_VOLUME",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_DRIVE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_TONE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "15. SUOCTAVE",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "MOD_SUB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "MOD_DRY",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "MOD_UP",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "15. TOUCH WAH",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_MODE",
+          "ui_min": 0,
+          "ui_max": 3,
+          "ui_default": 0,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_DECAY",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 39,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_SENS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 66,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "EFX_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "16. DUAL RECT",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 38,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 51,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 42,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 60,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 65,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_PRES",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 57,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_BIAS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 58,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "16. FULL-OD HP",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_VOLUME",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_DRIVE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_TONE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "16. HORSEMAN OD",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_TREBLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_OUTPUT",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "17. DIE VH4",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 65,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 45,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 73,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 43,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 38,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_PRES",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 76,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_BIAS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 59,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "17. HORSEMAN OD",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_TREBLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_OUTPUT",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "17. NOB PDR",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_DRIVE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_SPECTRUM",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "18. NOB PDR",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_DRIVE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_SPECTRUM",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "18. RIV BLUEFLOG",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_TONE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "18. VIB KING",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 24,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 84,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 33,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 61,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 66,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_PRES",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 70,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_BIAS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 57,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "19. BUDDA",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 69,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 60,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_CUT",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 75,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 65,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 60,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 37,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "19. RIV BLUEFLOG",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_TONE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "19. TURBO OD",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_TONE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_DRIVE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "2. ALIGN EQ",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EQ_HPF",
+          "ui_min": 0,
+          "ui_max": 2,
+          "ui_default": 1,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 61,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 35,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 64,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 44,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 57,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 56,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 56,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "2. CE-2",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "MOD_RATE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 69,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "MOD_DEPTH",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 41,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "2. CRY BB",
+      "wire_model_id": null,
+      "controls": []
+    },
+    {
+      "resource_label": "2. DELXUE RVB",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 29,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 76,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 71,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 51,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 59,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_BIAS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 58,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "2. DIGITAL DELAY",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "DLY_E.LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 33,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "DLY_F.BACK",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 36,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "DLY_D.TIME",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 68,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "2. HALL",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "RVB_DECAY",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 77,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "RVB_PRE.D",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 59,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "RVB_LIVELINESS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 85,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "RVB_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 45,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "2. K COMP",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "CMP_SUSTAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 35,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "CMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 66,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "CMP_CLIPPING",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 69,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "2. RC BOOST",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 4,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_VOL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 48,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 36,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "EFX_TREBLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 57,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "20. MR.Z 38",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 7,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 61,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_CUT",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 37,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 63,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 67,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 43,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 51,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "20. TURBO OD",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_TONE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_DRIVE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "21. SUPER RVB",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 39,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 89,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 40,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 65,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 47,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_BIAS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 62,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "22. BRIT BLUES",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 27,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 71,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 68,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 56,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 65,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_PRES",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 78,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_BIAS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 59,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "23. MATCH",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 20,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 59,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_CUT",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 39,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 65,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 62,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 52,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "24. BRIT 2000",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 39,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 70,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 64,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 57,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 71,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_PRES",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 72,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_BIAS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 56,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "25. UBER",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 31,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 52,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 58,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 38,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 65,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_PRES",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 57,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_BIAS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 62,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "26. AGL",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 38,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 64,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 52,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 37,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_M.FREQ",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 41,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 64,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "27. BASSGUY",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 53,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 84,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 58,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 58,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 56,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_PRES",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 68,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 53,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "28. MLD",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 34,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 67,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 38,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 67,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_M.FREQ",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 64,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 66,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "29. OPTIMA AIR",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 21,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 69,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 64,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 41,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 66,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "3. 10-BAND EQ",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 54,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 43,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 53,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 54,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 39,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 52,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 41,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 66,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 8,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 47,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 9,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 48,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 10,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 47,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 11,
+          "label_key": "",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 58,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "3. AC BOOST",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 59,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_VOL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 30,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 34,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "EFX_TREBLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 59,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "3. BASSMATE",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 17,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 100,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 42,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 37,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 89,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_PRES",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 78,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_BIAS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 64,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 72,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "3. MODULATION",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "DLY_TIME",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 48,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "DLY_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 28,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "DLY_MOD",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 59,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "DLY_REPEAT",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 25,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "3. PLATE",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "RVB_DECAY",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 36,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "RVB_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 42,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "3. ST.CHORUS",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "MOD_INTEN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 71,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "MOD_WIDTH",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "MOD_RATE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 72,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "3. STUDIO COMP",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "CMP_THR",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 63,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "CMP_RATIO",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 63,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "CMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 35,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "CMP_RELEASE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 34,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "3. V847",
+      "wire_model_id": null,
+      "controls": []
+    },
+    {
+      "resource_label": "30. STAGEMAN",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 28,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 53,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 45,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 61,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 61,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "31. DGLASS",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 28,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 53,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_LO MIDS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 61,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_HI MIDS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 61,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "32. STARLIFT",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 28,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MID",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 53,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_MID FREQ",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 45,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 61,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_VOLUME",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "33. VIVO",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 64,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 51,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 64,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 40,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 52,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_PRES",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 63,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_BIAS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 58,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "34. PRINCETONE",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_VOLUME",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 81,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 35,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 18,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_BIAS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 64,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "35. L STAR",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 28,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 53,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 45,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 61,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_PRES",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_BIAS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "36. DELUXE RVB",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_VOLUME",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "37. CLASS A30",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_VOLUME",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "38. FIREMAN HBE",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_VOLUME",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "4. DIST ONE",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 39,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_TONE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 45,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_DRIVE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 63,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "4. HORSE WAH",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "WAH_CONTOUR",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 33,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "WAH_RANGE",
+          "ui_min": 0,
+          "ui_max": 5,
+          "ui_default": 3,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "4. PARA EQ",
+      "wire_model_id": null,
+      "controls": []
+    },
+    {
+      "resource_label": "4. SPRING",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "RVB_DECAY",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 35,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "RVB_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 27,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "4. TAPE ECHO",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "DLY_TIME",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 100,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "DLY_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 37,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "DLY_REPEAT",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 49,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "4. TWEEDY",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 15,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_TONE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 68,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 75,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "4. VIBRATOR",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "MOD_RATE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 25,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "MOD_DEPTH",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "5. DETUNE",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "MOD_SHIFT-L",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 20,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "MOD_MIX",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 72,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "MOD_SHIFT-R",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 80,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "5. OCTAVE-SHIFT",
+      "wire_model_id": null,
+      "controls": []
+    },
+    {
+      "resource_label": "5. REVERSE",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "DLY_TIME",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 39,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "DLY_MIX",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 36,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "DLY_F.BACK",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 45,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "5. SHIMMER",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "RVB_MIX",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 46,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "RVB_DECAY",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 41,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "RVB_SHIM",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 13,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "5. T SCREAM",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_DRIVE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 60,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_TONE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 62,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 44,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "5. TWIN RVB",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 34,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 84,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 62,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 45,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 52,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_BIAS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 57,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 55,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "6. BLUES DRV",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 33,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_TONE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 39,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 66,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "6. DAMP",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "RVB_MIX",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 71,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "RVB_DEPTH",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 69,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "6. FLANGER",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "MOD_DEPTH",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "MOD_RATE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "MOD_WIDTH",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "MOD_F.BACK",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "6. HIWIRE",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 72,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 68,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 67,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 45,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 76,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_PRES",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 68,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_BIAS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 62,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 53,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "6. PAN DELAY",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "DLY_TIME",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 47,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "DLY_REPEAT",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 51,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "DLY_D.LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 44,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "7. CALI CRUNCH",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 64,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 86,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 53,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 61,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 56,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_PRES",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 62,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "AMP_BIAS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 60,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "7. DUOTIME",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "DLY_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 24,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "DLY_TIME1",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 100,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "DLY_REP1",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 70,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "DLY_TIME2",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 75,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 6,
+          "label_key": "DLY_REP2",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 90,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 7,
+          "label_key": "DLY_PARA",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 38,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "7. MORNING DRV",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_VOLUME",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 60,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_DRIVE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 66,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_TONE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 60,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "7. PHASE 90",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "MOD_SPEED",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 68,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "7. PHI DELAY",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "DLY_MIX",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 33,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "DLY_REPEATS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 36,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "DLY_TIME",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 68,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "8. CLASS A15",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 25,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 65,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_CUT",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 35,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 58,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 61,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 51,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "8. EAT DIST",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_DISTORTION",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 61,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_FILTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 62,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_VOLUME",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 56,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "8. PHASE 100",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "MOD_INTENSITY",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 61,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "MOD_SPEED",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 30,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "8. PHI DELAY",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "DLY_MIX",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 33,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "DLY_REPEATS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 36,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "DLY_TIME",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 68,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "9. CLASS A30",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 26,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 63,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_CUT",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 40,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 61,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 61,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 5,
+          "label_key": "AMP_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 52,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "9. RED DIRT",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "EFX_DRIVE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 66,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "EFX_TONE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 55,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "EFX_LEVEL",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 45,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "9. S.C.F",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "MOD_SPEED",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 58,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "MOD_WIDTH",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 46,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "MOD_INTEN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 58,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "NAM",
+      "wire_model_id": null,
+      "controls": [
+        {
+          "index": 0,
+          "label_key": "AMP_GAIN",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 1,
+          "label_key": "AMP_BASS",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 2,
+          "label_key": "AMP_MIDDLE",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 3,
+          "label_key": "AMP_TREB",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        },
+        {
+          "index": 4,
+          "label_key": "AMP_MASTER",
+          "ui_min": 0,
+          "ui_max": 100,
+          "ui_default": 50,
+          "wire_range_qualified": false,
+          "units": null
+        }
+      ]
+    },
+    {
+      "resource_label": "SR",
+      "wire_model_id": null,
+      "controls": []
+    },
+    {
+      "resource_label": "VOL",
+      "wire_model_id": null,
+      "controls": []
+    }
+  ]
+}

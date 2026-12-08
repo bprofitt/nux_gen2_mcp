@@ -18,3 +18,11 @@ local/
 logs/
 backups/
 *.bak
+
+# Private assets and reverse-engineering material
+IRs/
+NAM/
+assets/
+diagnostics/
+firmware/
+research/quicktone/
