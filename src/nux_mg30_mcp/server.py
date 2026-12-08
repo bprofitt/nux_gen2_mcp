@@ -42,10 +42,11 @@ def tool(debug: bool = False):
         @functools.wraps(f)
         def wrapper(*a, **kw):
             try:
-                return f(*a, **kw)
+                with dev.lock:
+                    return f(*a, **kw)
             except Exception as e:  # noqa: BLE001
                 log.exception("tool %s failed", f.__name__)
-                return f"ERROR: {e}"
+                raise RuntimeError(str(e)) from e
         if debug and not DEBUG:
             return wrapper
         return mcp.tool()(wrapper)
@@ -68,6 +69,14 @@ def _subdir(name: str) -> Path:
 
 # ---------------------------------------------------------------- connection
 @tool()
+def inspect_asset(filename: str) -> str:
+    """Inspect local WAV IR or JSON NAM metadata without changing the file or device.
+    Upload/format compatibility is not yet qualified; never reports upload readiness."""
+    from .assets import inspect_asset as inspect
+    return _dump(inspect(filename))
+
+
+@tool()
 def list_midi_ports() -> str:
     """List MIDI output ports on this computer (to find the MG-30)."""
     return "\n".join(dev.list_ports()) or "no MIDI ports"
@@ -78,7 +87,8 @@ def connect(port_hint: str = "") -> str:
     """Connect to the MG-30. port_hint: substring of the port name (empty = auto-detect)."""
     name = dev.connect(port_hint or None)
     cur = P.preset_name(dev.current_program) if dev.current_program is not None else "unknown"
-    return f"connected to {name}, channel {dev.channel0 + 1}, current preset {cur}"
+    return _dump({'port': name, 'channel': dev.channel0 + 1, 'preset': cur,
+                  'identity': dev.identity, 'qualification': dev.qualification})
 
 
 @tool()
@@ -88,6 +98,9 @@ def device_state() -> str:
     dev.ensure()
     dev.sync_from_device()
     state: dict[str, Any] = {}
+    state['identity'] = dev.identity
+    state['qualification'] = dev.qualification
+    state['scene'] = getattr(dev, 'scene', None)
     if dev.current_program is not None:
         state["preset"] = P.preset_name(dev.current_program)
     state.update(dev.snapshot())
@@ -122,14 +135,7 @@ def apply_patch(patch: dict[str, Any]) -> str:
     {"blocks": {"amp": {"model": "Vivo", "on": true, "knobs": {"gain": 60, "middle": 65}},
                 "dly": {"on": false}}}
     Order per block: model, then on/off, then knobs. Blocks not listed are untouched."""
-    out = []
-    for block, spec in (patch.get("blocks") or {}).items():
-        if "model" in spec:
-            out.append(dev.set_model(block, spec["model"], bool(spec.get("on", True))))
-        elif "on" in spec:
-            out.append(dev.set_block(block, bool(spec["on"])))
-        for knob, value in (spec.get("knobs") or {}).items():
-            out.append(dev.set_knob(block, knob, value))
+    out = dev.apply_patch(patch)
     return "\n".join(out) or "empty patch, nothing sent"
 
 
@@ -143,8 +149,18 @@ def select_preset(preset: int | str) -> str:
 
 
 @tool()
+def select_scene(scene: int) -> str:
+    """Unavailable on GEN2 pending scene-command qualification. Returns an explicit error."""
+    return _dump(dev.select_scene(scene))
+
+
+@tool()
 def list_presets(first: int = 0, last: int = 127) -> str:
     """List stored presets: slot, name and amp model."""
+    P.preset_name(first)
+    P.preset_name(last)
+    if first > last:
+        raise ValueError('first must be <= last')
     dev.ensure()
     rows = []
     for prog in range(max(0, first), min(127, last) + 1):
@@ -164,7 +180,8 @@ def preset_info(preset: int | str = "current") -> str:
     preset: 'current' (edit buffer incl. unsaved edits) or a slot ('07A' / 0..127)."""
     dev.ensure()
     if str(preset).lower() == "current":
-        d = dev.read_part(P.CMD_CURRENT, dev.current_program or 0, 0)
+        dev.refresh_position()
+        d = dev.read_part(P.CMD_CURRENT, dev.current_program or 0, getattr(dev, 'scene', 0))
         label = "current edit buffer"
     else:
         prog = P.preset_program(preset)
@@ -346,7 +363,10 @@ def debug_probe_cc(ccs: list[int], values: list[int] | None = None) -> str:
 
 
 def main() -> None:
-    mcp.run()
+    try:
+        mcp.run()
+    finally:
+        dev.close()
 
 
 if __name__ == "__main__":

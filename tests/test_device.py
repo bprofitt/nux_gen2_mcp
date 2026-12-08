@@ -97,3 +97,26 @@ def test_save_and_rename_roundtrip(dev):
     assert res == {"preset": "07B", "parts_acked": [True, True, True], "committed": True,
                    "verified": True, "name": "Solo BODOM"}
     assert dev.decode(dev.read_part(P.CMD_PRESET, 25, 0))["blocks"]["amp"]["model"] == "Vivo"
+
+
+def test_invalid_patch_does_not_partially_edit(dev):
+    with pytest.raises(ValueError):
+        dev.apply_patch({'blocks': {'amp': {'knobs': {'gain': 60}}, 'dly': {'knobs': {'invalid': 20}}}})
+    assert ccs(dev) == []
+
+
+def test_save_verifies_later_parts(dev, monkeypatch):
+    parts = dev.read_current()
+    bad = [list(d) for d in parts]
+    bad[2] = P.set_slots(bad[2], P.name_slots('different'))
+    monkeypatch.setattr(dev, 'read_preset', lambda *_: bad)
+    with pytest.raises(RuntimeError, match='readback differs'):
+        dev.write_preset(25, parts)
+
+
+def test_missing_write_ack_stops_before_commit(dev, monkeypatch):
+    parts = dev.read_current()
+    monkeypatch.setattr(dev, 'wait_for', lambda *_: None)
+    with pytest.raises(RuntimeError, match='stopped before commit'):
+        dev.write_preset(25, parts)
+    assert not any(m.type == 'sysex' and m.data[3] == P.CMD_COMMIT for m in dev.port.sent)

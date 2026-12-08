@@ -49,9 +49,44 @@ OP_READ, OP_WRITE, OP_DATA, OP_ACK = 0x00, 0x01, 0x02, 0x03
 PARTS = 3            # every preset is transferred as 3 parts of 220 bytes
 PART_LEN = 220
 
+# QuickTone 2.6.7.16 PE32 function VA 0x4a5a60 builds command 62/01
+# from four decimal version components, followed by four zero bytes.
+EDITOR_VERSION = (2, 6, 7, 16)
+
+
+def editor_version_request() -> list[int]:
+    return HEADER + [0x62, OP_WRITE, *EDITOR_VERSION, 0, 0, 0, 0]
+
 
 def read_request(cmd: int, program: int, part: int) -> list[int]:
+    if cmd not in (CMD_CURRENT, CMD_PRESET):
+        raise ValueError('unsupported preset read command')
+    preset_name(program)
+    if part not in range(PARTS):
+        raise ValueError('part must be 0..2')
     return HEADER + [cmd, OP_READ, program, part, 0, 0, 0, 0, 0, 0]
+
+
+def decode_identity(data: list[int]) -> dict[str, str]:
+    if len(data) != 43 or data[:3] != [0x43, 0x58, 0x10]:
+        raise ValueError('invalid MG-30 identity response')
+    firmware = bytes(data[3:]).split(b'\0')[0].decode('ascii')
+    model = bytes(data[35:]).split(b'\0')[0].decode('ascii')
+    if model != 'MG-30' or not re.fullmatch(r'v\d+\.\d+\.\d+', firmware):
+        raise ValueError(f'unrecognized device identity: {model} {firmware}')
+    return {'model': model, 'firmware': firmware}
+
+
+def validate_part(data: list[int]) -> None:
+    if (len(data) != PART_LEN or data[:3] != HEADER or
+            data[3] not in (CMD_CURRENT, CMD_PRESET) or data[4] != OP_DATA or
+            not 0 <= data[5] < PRESET_COUNT or data[6] not in range(PARTS) or
+            any(not 0 <= b < 128 for b in data)):
+        raise ValueError('unsupported or malformed preset part (expected 220 data bytes)')
+    if sorted(get_slot(data, k) for k in CHAIN_SLOTS) != list(range(12)):
+        raise ValueError('invalid signal-chain permutation')
+    name = get_name(data)
+    validate_name(name)
 
 
 def commit_request(program: int) -> list[int]:
@@ -125,6 +160,8 @@ def set_slots(part_data: list[int], values: dict[int, int]) -> list[int]:
     """Return a copy of part_data with the given slots replaced; all other bits are preserved."""
     b = list(_bits(part_data))
     for k, v in values.items():
+        if not isinstance(k, int) or k < 0 or not isinstance(v, int) or not 0 <= v < 128:
+            raise ValueError('slot indices must be nonnegative and values must be seven-bit integers')
         p = slot_pos(k)
         if p + 7 > len(b):
             raise IndexError(f"slot {k} is outside the payload")

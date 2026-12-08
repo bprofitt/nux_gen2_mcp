@@ -1,0 +1,1 @@
+These preset fixtures are generated from zero-filled payloads and synthetic slot values. They reproduce the qualified GEN2 framing and layout without distributing private presets. Identity contains only the generic model and firmware version, no serial number. The V4 length-rejection fixture is synthetic. Hardware acceptance evidence is retained privately.
