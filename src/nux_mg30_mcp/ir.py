@@ -1,6 +1,5 @@
 """GEN2 IR reads and explicitly guarded writes recovered from QuickTone 2.6.7.16."""
 import hashlib
-import os
 import struct
 
 HEADER = [0x43, 0x58, 0x70]
@@ -90,8 +89,8 @@ class IRReader:
         import math
         from pathlib import Path
         validate_slot(slot)
-        if os.environ.get('MG30_SCRATCH_IR') != str(slot):
-            raise RuntimeError('IR writes require explicit MG30_SCRATCH_IR approval')
+        from .write_policy import permit_ir
+        permit_ir(slot)
         if len(main) != 8192 or len(auxiliary) != 1200:
             raise ValueError('IR requires 2048 float32 samples and 600 uint16 graph values')
         values = struct.unpack('<2048f', main)

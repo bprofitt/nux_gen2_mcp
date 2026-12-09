@@ -15,11 +15,11 @@ mg30 ir-list
 mg30 ir-info 127
 mg30 ir-backup 127 /private/backups/ir127.json
 mg30 ir-prepare /private/IRs/original/cab.wav /private/IRs/converted/cab.json
-MG30_SCRATCH_IR=127 mg30 ir-upload 127 /private/IRs/converted/cab.json \
+mg30 ir-upload 127 /private/IRs/converted/cab.json \
   --name 'My Cabinet' --backup /private/backups/ir127-before-upload.json
 mg30 select 32D
 mg30 ir-select 127
-MG30_SCRATCH_PRESET=32D mg30 save 32D --name 'My Cabinet Tone'
+mg30 save 32D --name 'My Cabinet Tone'
 ```
 
 Slot numbers are zero-based. QuickTone imports per-preset IRs using its current

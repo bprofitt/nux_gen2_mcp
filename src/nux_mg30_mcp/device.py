@@ -232,16 +232,24 @@ class MG30:
 
     def write_preset(self, program: int, parts: list[list[int]]) -> dict[str, Any]:
         """Write 3 parts to a memory slot, send the commit command and verify by reading back."""
-        if self.transport:
-            scratch = os.environ.get('MG30_SCRATCH_PRESET')
-            if scratch is None or P.preset_program(scratch) != program:
-                raise RuntimeError('Persistent writes limited to MG30_SCRATCH_PRESET during qualification')
+        from .write_policy import permit_preset
+        permit_preset(program)
         if len(parts) != P.PARTS:
             raise ValueError('Exactly three preset parts required')
         for i, d in enumerate(parts):
             P.validate_part(d)
             if d[6] != i:
                 raise ValueError('Preset parts must be ordered 0,1,2')
+        # A unique, exclusive file preserves the previous slot even if an ACK or
+        # subsequent readback fails. Never replace an earlier recovery file.
+        import json
+        import uuid
+        backup_dir = data_dir() / 'backups'
+        backup_dir.mkdir(parents=True, exist_ok=True)
+        previous = self.read_preset(P.CMD_PRESET, program)
+        backup_path = backup_dir / f"preset_{P.preset_name(program)}_{time.strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:8]}.json"
+        with backup_path.open('x', encoding='utf-8') as stream:
+            json.dump({P.preset_name(program): previous}, stream)
         acks = []
         for part, d in enumerate(parts):
             t0 = time.time()
@@ -259,7 +267,7 @@ class MG30:
         verified = all(a[7:] == b[7:] for a,b in zip(all_back, parts))
         if not verified:
             raise RuntimeError('Saved preset readback differs; persistence not verified')
-        return {"preset": P.preset_name(program), "parts_acked": acks, "committed": committed,
+        return {"preset": P.preset_name(program), "backup": str(backup_path), "parts_acked": acks, "committed": committed,
                 "verified": verified, "name": P.get_name(back) if back else None}
 
     def sync_from_device(self) -> None:
@@ -381,8 +389,8 @@ class MG30:
         program = P.preset_program(preset)
         if not isinstance(order, list) or len(order) != len(P.CHAIN_NAMES) or set(order) != set(P.CHAIN_NAMES):
             raise ValueError('Chain must contain each of the twelve block names exactly once')
-        if os.environ.get('MG30_SCRATCH_PRESET') != P.preset_name(program):
-            raise RuntimeError('Chain writes limited to MG30_SCRATCH_PRESET')
+        from .write_policy import permit_preset
+        permit_preset(program)
         self.ensure()
         edits = {slot: P.CHAIN_NAMES.index(name) for slot, name in zip(P.CHAIN_SLOTS, order)}
         parts = [P.set_slots(part, edits) for part in self.read_preset(P.CMD_PRESET, program)]

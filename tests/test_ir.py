@@ -48,9 +48,10 @@ def test_full_backup_addresses_and_final_short_auxiliary_block():
 
 
 def test_write_guard_precedes_even_backup(monkeypatch, tmp_path):
-    monkeypatch.delenv('MG30_SCRATCH_IR', raising=False)
+    monkeypatch.setenv('MG30_WRITE_MODE', 'scratch')
+    monkeypatch.setenv('MG30_SCRATCH_SLOTS', '32C')
     transport = SyntheticTransport()
-    with pytest.raises(RuntimeError, match='approval'):
+    with pytest.raises(RuntimeError, match='outside'):
         IRReader(transport).qualify_delta(127, tmp_path/'backup.json')
     assert transport.requests == []
 

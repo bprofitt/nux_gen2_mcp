@@ -15,8 +15,9 @@ Reference clones already exist under research/.
 No flashing, bootloader work, firmware/DSP modifications, or purchases.
 Use passive evidence and source-derived reads before exploratory commands.
 Do not fabricate handshakes or brute-force commands. Reversible edit-buffer tests
-are authorized. Persistent writes require validated framing and a designated
-scratch preset; no bulk writes. IR/NAM slots require explicit scratch designation.
+are authorized. Persistent writes require validated framing, an explicit
+destination, automatic backup and readback; no bulk writes. Scratch restrictions
+are optional qualification mode. NAM writes remain unavailable.
 Keep purchased IR originals unchanged; conversion goes in IRs/converted/.
 Never publish private presets, purchased assets, captures or device identifiers.
 
@@ -35,9 +36,10 @@ Ask for exact physical observations when needed. GLOBAL dismisses the warning.
 Distribution: nux-gen2-mcp, Python import: nux_mg30_mcp. Retain the MIT license
 and upstream attribution. Do not publish to PyPI or register an MCP package.
 server.json is draft source metadata: no published distribution is advertised.
-Preset 32D is the authorized scratch preset. IR slot 127 (zero-based) was
-explicitly approved for Phase 2 testing. No NAM slot is approved.
-Require MG30_SCRATCH_PRESET / MG30_SCRATCH_IR guards for persistent operations.
+Preset 32D and IR slot 127 were approved for Phase 2 testing; the user also
+authorized replacing 32C and paired IR slot 126 for Glass Beams. No NAM slot
+is approved. Normal mode permits one explicit destination per operation;
+MG30_WRITE_MODE=scratch enables MG30_SCRATCH_SLOTS restrictions for development.
 Never treat ACKs alone as success. Read back complete payloads and separately
 qualify persistence. Preserve backups before writes and reject accidental file
 overwrite. IR backups and user assets belong outside this public repository.

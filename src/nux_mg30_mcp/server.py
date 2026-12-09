@@ -67,6 +67,47 @@ def _subdir(name: str) -> Path:
     return d
 
 
+@tool()
+def discover_irs(query: str = '') -> str:
+    """Find WAV cabinet IRs recursively in MG30_IR_LIBRARY (default /home/barton/NUX-MG30/IRs).
+    Query words rank matching paths; inspect_ir_candidate validates a selected file."""
+    from .ir_library import discover
+    return _dump(discover(query))
+
+
+@tool()
+def inspect_ir_candidate(source: str) -> str:
+    """Inspect an IR WAV within the configured local library without altering it."""
+    from .ir_library import inspect
+    return _dump(inspect(source))
+
+
+@tool()
+def find_matching_ir(prepared_file: str, first: int = 0, last: int = 127) -> str:
+    """Compare a prepared IR with occupied device slots; reuse an exact match if found.
+    Returns slot metadata and empty slots. Reads full payload only for same-name candidates."""
+    from .ir import IRReader, validate_slot
+    from .ir_conversion import load_prepared
+    import hashlib
+    validate_slot(first); validate_slot(last)
+    if first > last:
+        raise ValueError('first must be <= last')
+    main, graph = load_prepared(prepared_file)
+    wanted = hashlib.sha256(main + graph).hexdigest()
+    dev.ensure()
+    reader = IRReader(dev.transport)
+    empty, matches, occupied = [], [], []
+    for slot in range(first, last + 1):
+        meta = reader.metadata(slot)
+        if not meta['status']:
+            empty.append(slot)
+        else:
+            occupied.append(meta)
+            if reader.backup(slot)['sha256'] == wanted:
+                matches.append(slot)
+    return _dump({'matches': matches, 'empty': empty, 'occupied': occupied})
+
+
 # ---------------------------------------------------------------- connection
 @tool()
 def save_signal_chain(preset: str, order: list[str]) -> str:
@@ -120,14 +161,40 @@ def prepare_ir(source: str, output: str, normalization: str = 'spectral') -> str
 
 
 @tool()
-def upload_ir(slot: int, prepared_file: str, name: str, backup_file: str) -> str:
-    """Upload only to MG30_SCRATCH_IR, back up first and verify every byte.
+def upload_ir(slot: int, prepared_file: str, name: str, backup_file: str = '') -> str:
+    """Upload to an explicit slot, back up its previous contents and verify every byte.
     Requires a previously prepared native IR and a new backup filename."""
     from .ir import IRReader
     from .ir_conversion import load_prepared
     main_data, graph = load_prepared(prepared_file)
     dev.ensure()
+    if not backup_file:
+        import uuid
+        backup_file = str(_subdir('backups') / f"ir_{slot}_{time.strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:8]}.json")
     return _dump(IRReader(dev.transport).upload(slot, main_data, graph, name, backup_file))
+
+
+@tool()
+def restore_ir(slot: int, backup_file: str) -> str:
+    """Restore one raw IR backup to an explicit slot, retaining a backup of its current contents."""
+    from .ir import IRReader
+    import hashlib
+    path = Path(backup_file)
+    if not path.is_absolute():
+        path = _subdir('backups') / path
+    saved = json.loads(path.read_text(encoding='utf-8'))
+    if saved.get('format') != 'mg30-gen2-ir-raw-v1':
+        raise ValueError('Expected MG-30 raw IR backup')
+    if saved.get('metadata', {}).get('status') != 1:
+        raise ValueError('Empty/deleted IR metadata cannot be restored by the qualified upload protocol')
+    main = bytes.fromhex(saved['main_hex'])
+    graph = bytes.fromhex(saved['auxiliary_hex'])
+    if hashlib.sha256(main + graph).hexdigest() != saved['sha256']:
+        raise ValueError('IR backup checksum mismatch')
+    name = saved['metadata']['name']
+    dev.ensure()
+    return _dump(IRReader(dev.transport).upload(slot, main, graph, name,
+                 str(_subdir('backups') / f"ir_before_restore_{slot}_{time.time_ns()}.json")))
 
 
 @tool()
@@ -273,10 +340,34 @@ def preset_info(preset: int | str = "current") -> str:
 @tool()
 def save_preset(preset: int | str, name: str = "") -> str:
     """Save the CURRENT edit buffer (with all unsaved edits) into a slot, optionally renaming it.
-    OVERWRITES the target slot - confirm with the user before writing over an existing preset.
-    Verified by reading the slot back."""
+    Replaces only the explicit destination; its old contents are backed up automatically.
+    Caller must have authorization to replace that slot. All parts are read back."""
     dev.ensure()
     prog = P.preset_program(preset)
+    parts = dev.read_current()
+    if name:
+        slots = P.name_slots(name)
+        parts = [P.set_slots(d, slots) for d in parts]
+    return _dump(dev.write_preset(prog, parts))
+
+
+@tool()
+def save_preset_with_ir(preset: int | str, ir_slot: int, name: str = "") -> str:
+    """Associate an occupied paired IR slot with the CURRENT edit buffer and save it.
+    Destination must be the current program; IR slot must equal its zero-based
+    program number. Backs up the prior preset and verifies all saved parts."""
+    from .ir import IRReader, validate_slot
+    prog = P.preset_program(preset)
+    validate_slot(ir_slot)
+    if prog != ir_slot:
+        raise ValueError('Per-preset IR slot must equal destination program number')
+    dev.ensure()
+    dev.refresh_position()
+    if dev.current_program != prog:
+        raise ValueError('Select the destination preset before editing and saving')
+    if IRReader(dev.transport).metadata(ir_slot)['status'] != 1:
+        raise ValueError('Paired IR slot is not occupied; upload or reuse an IR first')
+    dev.select_custom_ir(ir_slot)
     parts = dev.read_current()
     if name:
         slots = P.name_slots(name)

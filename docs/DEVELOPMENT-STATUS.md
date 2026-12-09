@@ -20,13 +20,25 @@ No PyPI or MCP registry publication has occurred.
 - Actual MCP stdio IR enumeration/info/backup/upload passed on the physical pedal.
 - Custom IR model20 selected and saved in scratch32D, full preset readback passed.
 - All ten NAM slot names read with the recovered bit-packed metadata request.
-- Offline regression: 53 tests passing; these supplement physical evidence.
+- Prior offline regression: 53 tests passing; these supplement physical evidence.
+
+## Normal controller mode (offline implementation)
+
+Explicit single-slot preset and IR writes now work without scratch environment
+variables. Each preset write backs up its prior contents before transfer and
+verifies all three readback parts. IR upload retains its full data/metadata
+readback and occupied-slot backup. MCP exposes local recursive IR discovery,
+inspection, matching, paired preset association and IR restoration. Scratch
+restrictions remain available with `MG30_WRITE_MODE=scratch`. These changes
+have offline regression coverage; physical writes with the updated server are
+pending a server reload on slippy.
 
 ## Remaining work — not complete
 
 - IR auxiliary response graph uses a neutral placeholder; native conversion is
   not claimed bit-identical to QuickTone's JUCE resampling/downmixing.
-- Separate IR collection bank, restore workflow and transfer recovery need work.
+- Separate IR collection bank and transfer recovery need work. Raw occupied-IR
+  restore is available; clearing an originally empty slot remains unqualified.
 - Complete GEN2 catalogue/dispatch mapping, ranges/selectors/units, scene selection,
   relation to three parts and parallel routing remain unqualified. Serial block-order
   saves passed full readback and preset reload, then original chain was restored.

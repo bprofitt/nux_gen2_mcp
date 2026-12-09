@@ -92,10 +92,11 @@ def test_connection_failure_is_not_functional_success(monkeypatch):
 
 
 def test_persistent_write_guard_sends_nothing(monkeypatch):
-    monkeypatch.delenv('MG30_SCRATCH_PRESET', raising=False)
+    monkeypatch.setenv('MG30_WRITE_MODE', 'scratch')
+    monkeypatch.setenv('MG30_SCRATCH_SLOTS', '32C')
     d = MG30()
     d.transport = ReplayTransport()
-    with pytest.raises(RuntimeError, match='limited'):
+    with pytest.raises(RuntimeError, match='outside'):
         d.write_preset(127, [fixture(f'current{i}') for i in range(3)])
     assert not d.transport.sent
 
@@ -104,8 +105,9 @@ def test_chain_validation_and_guard_precede_io(monkeypatch):
     d = MG30()
     with pytest.raises(ValueError, match='twelve'):
         d.save_signal_chain('32D', ['amp'] * 12)
-    monkeypatch.delenv('MG30_SCRATCH_PRESET', raising=False)
-    with pytest.raises(RuntimeError, match='limited'):
+    monkeypatch.setenv('MG30_WRITE_MODE', 'scratch')
+    monkeypatch.setenv('MG30_SCRATCH_SLOTS', '32C')
+    with pytest.raises(RuntimeError, match='outside'):
         d.save_signal_chain('32D', P.CHAIN_NAMES)
 
 

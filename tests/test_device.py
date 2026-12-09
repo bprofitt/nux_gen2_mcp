@@ -91,11 +91,16 @@ def test_knob_labels_follow_model(dev):
         dev.set_knob("amp", "nonexistent", 10)
 
 
-def test_save_and_rename_roundtrip(dev):
+def test_save_and_rename_roundtrip(dev, monkeypatch, tmp_path):
+    monkeypatch.setenv('MG30_DATA_DIR', str(tmp_path))
+    original = dev.read_preset(P.CMD_PRESET, 25)
     parts = [P.set_slots(d, P.name_slots("Solo BODOM")) for d in dev.read_current()]
     res = dev.write_preset(25, parts)
-    assert res == {"preset": "07B", "parts_acked": [True, True, True], "committed": True,
-                   "verified": True, "name": "Solo BODOM"}
+    assert {k: v for k, v in res.items() if k != 'backup'} == {
+        "preset": "07B", "parts_acked": [True, True, True], "committed": True,
+        "verified": True, "name": "Solo BODOM"}
+    import json
+    assert json.loads(__import__('pathlib').Path(res['backup']).read_text())['07B'] == original
     assert dev.decode(dev.read_part(P.CMD_PRESET, 25, 0))["blocks"]["amp"]["model"] == "Vivo"
 
 
@@ -116,6 +121,8 @@ def test_save_verifies_later_parts(dev, monkeypatch):
 
 def test_missing_write_ack_stops_before_commit(dev, monkeypatch):
     parts = dev.read_current()
+    original = dev.read_preset(P.CMD_PRESET, 25)
+    monkeypatch.setattr(dev, 'read_preset', lambda *_: original)
     monkeypatch.setattr(dev, 'wait_for', lambda *_: None)
     with pytest.raises(RuntimeError, match='stopped before commit'):
         dev.write_preset(25, parts)

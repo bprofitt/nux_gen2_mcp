@@ -36,7 +36,19 @@ to run the absolute `.venv/bin/python` path with arguments
 | `MG30_PORT` | Port-name substring when discovery is ambiguous |
 | `MG30_DATA_DIR` | Backup and patch directory |
 | `MG30_CAPTURE_DIR` | Private timestamped MIDI captures |
-| `MG30_SCRATCH_PRESET` | Single permitted persistent-write destination, e.g. `32D` |
+| `MG30_IR_LIBRARY` | Recursive IR source directory (default `/home/barton/NUX-MG30/IRs`) |
+| `MG30_WRITE_MODE` | `normal` (default) or `scratch` for qualification restrictions |
+| `MG30_SCRATCH_SLOTS` | Comma-separated preset/paired IR allow-list in scratch mode |
+| `MG30_SCRATCH_PRESET`, `MG30_SCRATCH_IR` | Legacy scratch-mode destinations |
+
+Normal writes specify a single target through the MCP tool argument. Preset
+writes save the previous three parts to a unique file in `MG30_DATA_DIR/backups`
+before writing and read back all three afterward. IR uploads back up the target,
+then compare complete raw data and metadata. `restore_preset` and `restore_ir`
+accept saved backups. `discover_irs`, `inspect_ir_candidate`, and
+`find_matching_ir` help choose and reuse an IR. The caller must authorize
+replacement of an occupied slot; MCP application approval prompts are separate
+from this controller policy.
 
 ## Qualified functionality
 
