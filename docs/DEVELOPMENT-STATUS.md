@@ -9,6 +9,8 @@ No PyPI or MCP registry publication has occurred.
 
 ## Completed and physically tested
 
+- Purchased IR survived power cycling byte-for-byte; user confirmed normal cabinet-filtered guitar sound.
+- Native A2-Lite conversion reuses upstream nam2namb; CRC, topology and weights verified.
 - Existing qualified GEN2 connection and preset control preserved.
 - 128 per-preset IR names/status records enumerated.
 - Raw IR backup: 8192 audio bytes plus 1200 auxiliary bytes and metadata.
@@ -18,11 +20,10 @@ No PyPI or MCP registry publication has occurred.
 - Actual MCP stdio IR enumeration/info/backup/upload passed on the physical pedal.
 - Custom IR model20 selected and saved in scratch32D, full preset readback passed.
 - All ten NAM slot names read with the recovered bit-packed metadata request.
-- Offline regression: 42 tests passing; these supplement physical evidence.
+- Offline regression: 53 tests passing; these supplement physical evidence.
 
 ## Remaining work — not complete
 
-- Purchased IR survived power cycling byte-for-byte; user confirmed normal cabinet-filtered guitar sound.
 - IR auxiliary response graph uses a neutral placeholder; native conversion is
   not claimed bit-identical to QuickTone's JUCE resampling/downmixing.
 - Separate IR collection bank, restore workflow and transfer recovery need work.
@@ -30,7 +31,7 @@ No PyPI or MCP registry publication has occurred.
   relation to three parts and parallel routing remain unqualified. Serial block-order
   saves passed full readback and preset reload, then original chain was restored.
 - NAM header inspection and slot discovery implemented; exact architecture parser,
-  model conversion, upload, selection and persistence are not implemented.
+  offline conversion is implemented; upload, selection and persistence are disabled.
   No NAM scratch slot is approved. No purchased NAM files were found.
 
 Private archives, original assets, hardware captures and proprietary QuickTone

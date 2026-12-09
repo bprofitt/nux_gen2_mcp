@@ -103,6 +103,15 @@ def list_ir_slots(first: int = 0, last: int = 127) -> str:
 
 
 @tool()
+def convert_nam(source: str, output: str, submodel: int = 0) -> str:
+    """Convert A2-Lite locally using upstream nam2namb; validate CRC and weights.
+    Requires MG30_NAM2NAMB or nam2namb on PATH. Never uploads a model.
+    Output must not exist. Hardware model loading remains unqualified."""
+    from .nam_conversion import convert_nam as convert
+    return _dump(convert(source, output, submodel))
+
+
+@tool()
 def prepare_ir(source: str, output: str, normalization: str = 'spectral') -> str:
     """Prepare WAV locally; never alters original. Graph is a neutral placeholder.
     Native resampling is not bit-identical to QuickTone. Output must not exist."""

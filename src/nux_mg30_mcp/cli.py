@@ -16,6 +16,9 @@ def main(argv=None):
     sub = parser.add_subparsers(dest='command', required=True)
     sub.add_parser('ports')
     sub.add_parser('nam-list')
+    nam_convert = sub.add_parser('nam-convert')
+    nam_convert.add_argument('source'); nam_convert.add_argument('output')
+    nam_convert.add_argument('--submodel', type=int, default=0)
     inspect = sub.add_parser('inspect-asset')
     inspect.add_argument('file')
     ir = sub.add_parser('ir-info')
@@ -75,7 +78,10 @@ def main(argv=None):
     probe.add_argument('--retries', type=int, choices=range(4), default=0)
     args = parser.parse_args(argv)
     try:
-        if args.command == 'ir-prepare':
+        if args.command == 'nam-convert':
+            from .nam_conversion import convert_nam
+            result = convert_nam(args.source, args.output, args.submodel)
+        elif args.command == 'ir-prepare':
             from .ir_conversion import prepare_ir
             result = prepare_ir(args.source, args.output, args.normalization)
         elif args.command == 'inspect-asset':

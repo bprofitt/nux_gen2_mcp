@@ -94,3 +94,37 @@ weights offset uint32LE at12, count at16. It infers channels C in1..128 from
 count `179*C*C+86*C+2` and loads float32 weights. This is only header inspection:
 magic, architecture validation, conversion and device constraints remain open.
 Generic LSTM/ConvNet classes elsewhere in QuickTone do not establish support.
+
+## Native NAM conversion (offline qualified)
+
+`mg30 nam-convert SOURCE.nam OUTPUT.namb --submodel 0` and MCP `convert_nam`
+reuse TONE3000's MIT-licensed `nam2namb`, rather than reimplementing its converter.
+Set `MG30_NAM2NAMB` to that trusted executable, or install it on PATH. The tool
+selects a SlimmableContainer child by index, uses a temporary copy, preserves the
+original and refuses to overwrite output. It requires the A2-Lite topology,
+3 channels, 1,871 weights and 48 kHz. A2-Full and other architectures are rejected.
+Output is independently checked for CRC32, complete supported topology, bounds,
+finite weights, and exact float32 agreement with the source model.
+
+Build the existing converter on Linux (g++ with C++20 required):
+
+```
+git clone https://github.com/tone-3000/nam-binary-loader.git
+git clone --recurse-submodules https://github.com/sdatkinson/NeuralAmpModelerCore.git
+g++ -std=c++20 -O2 -Inam-binary-loader -INeuralAmpModelerCore \
+  -INeuralAmpModelerCore/Dependencies/nlohmann \
+  -INeuralAmpModelerCore/Dependencies/eigen \
+  nam-binary-loader/tools/nam2namb.cpp NeuralAmpModelerCore/NAM/activations.cpp \
+  -o nam2namb
+export MG30_NAM2NAMB="$PWD/nam2namb"
+```
+
+Tested revisions are recorded in tests/fixtures/NAM-PROVENANCE.md. For regression
+including the actual converter, set MG30_NAM2NAMB when running pytest.
+
+The published synthetic fixture and a public MIT-licensed NAMCore A2 example
+converted successfully on Linux. No Windows application or service is required.
+**NAM upload/selection remain disabled:** container conversion is not evidence
+of pedal loading. Full model-weight backup/readback is still unresolved, and
+no persistent NAM slot has been approved. The silent synthetic fixture is for
+parser tests, not an audible amp test.

@@ -4,7 +4,7 @@
 
 `mg30 nam-list` / MCP `list_nam_slots` read ten names and preserve raw metadata.
 `inspect-asset` accepts JSON `.nam` and provides limited `.namb` header inspection.
-Model conversion, upload, selection and persistence are **not implemented**.
+Offline A2-Lite conversion is implemented; upload, selection and persistence remain **unqualified and disabled**.
 No persistent NAM destination has been approved.
 
 QuickTone VA4ae920 builds command58/00 with a 148-byte raw request: byte0 type0,
@@ -32,5 +32,28 @@ this is the final device transfer representation. These necessary checks are
 implemented in inspection; passing them never enables model upload.
 
 Private decompilation project remains under research/quicktone/ghidra-project.
-Further conversion entry points: b22d00, b23250, b23750, 5a6900; transfer4ae040.
+Import parser: b24470/b250c0; transfer4ae040. Earlier conversion candidates were not sufficient to establish a converter.
 No speculative model writes or fabricated NAMB headers have been sent.
+
+## Independent format reference and conversion
+
+The recovered kernel/dilation pattern is A2-Lite (3 channels, 1871 weights),
+independently corroborated by NAMCore's A2 example and TONE3000's embedded reader:
+https://github.com/tone-3000/embedded and
+https://github.com/tone-3000/nam-binary-loader.
+Both are MIT licensed; their source remains in private local research checkouts.
+The shared library now wraps the upstream Linux converter and independently
+validates the resulting NAMB. Public fixtures are locally generated silence.
+NAMB magic is uint32LE 0x4E414D42 (on-disk bytes 42 4d 41 4e); CRC32 covers the
+whole file with bytes24..27 omitted. Model metadata and complete A2-Lite topology
+are validated before an output file is created. This does not enable uploads.
+
+QuickTone UI import at5a4fd2 splits raw float32 weights across two zero-initialized
+4096-byte buffers. Transfer4ae040 uses command58/01, a 12-byte raw header with
+kind/slot/subcommand/model type at0..3, offset at4 and total length8192 at8.
+Helper4a4b10 packs at most136 payload bytes plus header into continuous7-bit
+encoding. Metadata writes4ae580 use subcommands3/5; reads4ae2c0 use4/2.
+No wire checksum is established; NAMB's file CRC is not a proven transfer CRC.
+No source-derived full model-weight readback has been found. Do not infer a read
+subcommand by symmetry or treat a successful metadata response as weight verification.
+5a6900 is a path comparison utility, not a model converter.

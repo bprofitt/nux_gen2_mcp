@@ -50,3 +50,5 @@ fixed and reran successfully. Audio audition remains a separate acceptance step.
 | Purchased IR power cycle + listening | Exact bytes preserved; user reports normal cabinet-filtered sound | diagnostics/phase2-purchased-powercycle |
 | Serial chain order | Swap delay/reverb; all parts + reload verified; original restored | diagnostics/phase2-chain |
 | Physical CTRL press | No scene change; emitted 7E/02 button notifications, no CC79 | diagnostics/phase2-physical-scene |
+
+Offline NAM conversion: synthetic fixture and MIT-licensed public A2 example passed the real Linux upstream converter and independent validation. 53 regression tests pass with MG30_NAM2NAMB set; default suite skips the optional converter integration. No NAM writes were performed.

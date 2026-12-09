@@ -55,6 +55,11 @@ def inspect_asset(filename: str) -> dict:
     elif path.suffix.lower() == '.namb':
         from .nam import inspect_namb
         result.update(inspect_namb(raw))
+        from .nam_conversion import validate_a2lite_namb
+        try:
+            result['gen2_container'] = validate_a2lite_namb(raw)
+        except ValueError as exc:
+            result['gen2_container'] = {'valid': False, 'error': str(exc), 'upload_enabled': False}
     else:
         raise ValueError('Supported inspection formats: .wav, .nam (JSON), .namb')
     return result
