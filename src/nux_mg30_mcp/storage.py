@@ -53,3 +53,17 @@ def read_json(path: str | os.PathLike, *, limit: int, label: str) -> dict[str, A
         article = 'an' if label[:1].lower() in 'aeiou' else 'a'
         raise ValueError(f'Expected {article} {label} JSON object')
     return data
+
+
+def guard_private_output(destination: Path, *, separate_capture=False):
+    """Keep local evidence and cache data outside the controller checkout."""
+    resolved = destination.resolve()
+    if any((p / 'pyproject.toml').is_file() and (p / 'src/nux_mg30_mcp').is_dir()
+           for p in (resolved, *resolved.parents)):
+        raise ValueError('Keep private data outside the controller source checkout')
+    capture = os.environ.get('MG30_CAPTURE_DIR')
+    if separate_capture and capture:
+        raw = Path(capture).expanduser().resolve()
+        if raw.is_relative_to(resolved) or resolved.is_relative_to(raw):
+            raise ValueError('Use separate paths for capture and private snapshots')
+        guard_private_output(raw)

@@ -1,5 +1,10 @@
 # GEN2 asset workflow
 
+For measurements, listener ratings, local reference windows, blind auditions
+and fixed two-cab blends, start with the [tone matching guide](TONE-MATCHING.md).
+An `audio_id` identifies peak-normalized cabinet samples for ranking. Use
+`ir-match` on a prepared file for actual pedal bytes and graph equality.
+
 ## Choose a cabinet offline
 
 ```bash

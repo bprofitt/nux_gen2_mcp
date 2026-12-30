@@ -83,3 +83,12 @@ comparison also checks the item type and metadata, allowing the slot address
 to differ. A silent all-zero payload is possible and is flagged. Neither a
 match nor the local SHA-256 digest proves a playable or persistent model.
 There is no selection, upload or restoration operation for NAM slots.
+
+## Optional read audit in 0.5.0
+
+The stock qualification command can compare two full snapshots of one
+known populated slot. The expected request counts for these passes are
+four metadata reads and 122 model reads. Inspect the final block length,
+padding and local weight comparison independently. Source checks remain
+optional, and results without a reference cannot qualify compatibility.
+There is no NAM write operation.

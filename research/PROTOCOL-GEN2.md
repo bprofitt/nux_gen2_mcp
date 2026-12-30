@@ -101,3 +101,12 @@ Observe it passively alongside CC79 and 7E notifications. Each snapshot
 reads the position, three 0C parts and the position again. Reject a snapshot
 whose program or scene field changes during that read. A new program
 between snapshots confounds interpretation. No outgoing scene CC is enabled.
+
+## Controller guards and local mappings in 0.5.0
+
+Current exports bracket three reads with position checks and retain the
+raw scene field. The editor and performance controls use the existing
+ordinary mapped CCs and compare live readback after each edit. External
+CCs are consumed locally. In particular, external CC80 in a sample mapping
+does not send CC80 to the MG-30. Scene changes and free routing remain
+unqualified. See [the stock comparison](../docs/STOCK-FEATURES.md).

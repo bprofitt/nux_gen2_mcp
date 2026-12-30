@@ -75,3 +75,13 @@ Each response must have operation 02, an exact address and a canonical
 bind the slot and audio with a host checksum. Collection metadata, graph
 readback, selection and writes remain unqualified. Never treat an audio-only
 snapshot as a restorable paired IR. No stock hardware test of 6A is recorded.
+
+## Offline ranking and capture checks in 0.5.0
+
+Matching and auditions use a peak-normalized 2,048-tap fingerprint to
+group WAVs. This is separate from the exact prepared audio and graph used
+for device readback. The bank reader uses the existing paired-slot backup
+path. An audited qualification expects two stored snapshots totaling four
+metadata reads, 128 audio blocks and 20 graph blocks. A separately requested
+COLLECTION comparison adds 128 audio blocks across two passes. These are
+test expectations. No new IR write framing has been inferred.

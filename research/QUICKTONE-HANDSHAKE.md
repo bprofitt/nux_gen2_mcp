@@ -69,3 +69,13 @@ with fresh responses in the local traffic log. It counts editor-version
 ACK lengths excluding F0 and F7, checks addressed preset and cabinet replies
 and separates stale traffic. An ACK alone cannot confirm stored payloads.
 Summary files exclude the original identifiers, paths and MIDI payloads.
+
+## Fresh-session capture audit in 0.5.0
+
+`qualify-stock --audit` checks the existing identity and editor sequence
+through the normal fresh CLI connection. The independent capture analysis
+expects one editor request and its 13-byte ACK, two initial position reads
+and one active part on connection. The qualification itself adds four
+position reads and six current parts. These counts describe the client
+implementation and synthetic fixtures. A retry or framing discrepancy
+requires review alongside a physical display check.

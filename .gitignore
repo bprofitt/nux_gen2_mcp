@@ -36,3 +36,13 @@ traffic.jsonl
 *.[nN][aA][mM][bB]
 !tests/fixtures/synthetic-a2-lite.nam
 !tests/fixtures/synthetic-a2-lite.namb
+
+# Local cabinet cache, audition keys and private hardware evidence
+ir-catalogue-v1.sqlite3*
+key.json
+*.flac
+*.m4a
+*.mp4
+*.webm
+*.mkv
+*.mov

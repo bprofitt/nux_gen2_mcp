@@ -1,0 +1,36 @@
+{
+  "preset": "07A",
+  "scene": 0,
+  "channel": 1,
+  "models": {
+    "amp": "Dual Rect",
+    "efx": "Distortion+",
+    "mod": "CE-1",
+    "comp": "Rose Comp",
+    "dly": "Analog Delay",
+    "rvb": "Room"
+  },
+  "profiles": {
+    "wide": {
+      "dly": {"on": true, "knobs": {"echo": 28}},
+      "rvb": {"on": true, "knobs": {"level": 24}}
+    },
+    "dry": {
+      "dly": {"on": false},
+      "rvb": {"on": false}
+    },
+    "wash": {
+      "dly": {"on": true, "knobs": {"echo": 44}},
+      "rvb": {"on": true, "knobs": {"level": 42}}
+    },
+    "pulse": {"comp": {"on": true}, "mod": {"on": true}},
+    "rhythm": {"amp": {"knobs": {"gain": 30}}, "efx": {"on": false}},
+    "lead": {"amp": {"knobs": {"gain": 45}}, "efx": {"on": true}}
+  },
+  "bindings": [
+    {"cc": 80, "mode": "latch", "profiles": ["wide", "dry"], "long_press": "wash", "hold_ms": 650},
+    {"cc": 81, "mode": "momentary", "profile": "pulse"},
+    {"cc": 82, "mode": "press", "profile": "rhythm"},
+    {"cc": 83, "mode": "press", "profile": "lead"}
+  ]
+}

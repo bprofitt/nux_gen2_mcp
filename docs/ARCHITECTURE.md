@@ -64,3 +64,26 @@ malformed data. Original capture-derived tests remain on the private branch.
 
 The [external evidence and its limits](../research/COMMUNITY-EDITOR.md) are
 tracked separately from the results of physical testing.
+
+## Stock host workflows in 0.5.0
+
+- `editor.py` draws a terminal view from a decoded part and the stored
+  comparison. `performance.py` compiles guarded profile edits and serializes
+  changes through existing controls. The MIDI callback only queues events.
+  The foreground worker verifies readback and remembers observed model or
+  position drift even during failures. Momentary cleanup can be blocked if
+  the active sound changed.
+- `qualification.py` separates current-buffer snapshots from one paired
+  stored archive. It emits a stage report, with optional CLI analysis of
+  a fresh capture. `bank.py` persists a bounded plan, individually checked
+  tone archives and a sealed manifest. Resuming verifies the entire prefix
+  against live reads.
+- `reference.py` measures local windows and exposes aggregate features.
+  `ir_catalogue.py` uses private SQLite storage for response measurements
+  and explicit ratings keyed by normalized audio and context. `ir_recommend.py`
+  ranks candidates from measured response shape, path terms and feedback.
+  `ir_audition.py` renders a supplied take and checks the blind key against
+  both renders and cabinet IDs. `ir_blend.py` writes a new 2,048-sample
+  cabinet under the library's converted directory.
+- `tone_cli.py` registers offline commands. MCP offers individual tools and
+  the `match_guitar_tone` prompt. Neither path downloads remote media.

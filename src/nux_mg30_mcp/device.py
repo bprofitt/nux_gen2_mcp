@@ -257,7 +257,12 @@ class MG30:
     def read_current(self) -> list[list[int]]:
         self.ensure()
         self.refresh_position()
-        return self.read_preset(P.CMD_CURRENT, self.current_program or 0)
+        program, field = self.current_program or 0, getattr(self, 'scene', None)
+        parts = self.read_preset(P.CMD_CURRENT, program)
+        P.validate_preset(parts, P.CMD_CURRENT, program)
+        if self.transport and (self.refresh_position() != program or self.scene != field):
+            raise RuntimeError('Position changed during edit-buffer read. No save or export attempted.')
+        return parts
 
     def export_preset(self, preset: int | str = 'current', output: str | os.PathLike | None = None) -> dict[str, Any]:
         """Decode and optionally export one edit buffer or stored preset, including all raw parts."""
@@ -265,6 +270,8 @@ class MG30:
         parts = (self.read_current() if preset == 'current'
                  else self.read_preset(P.CMD_PRESET, P.preset_program(preset)))
         result = {'identity': self.identity, 'parts': parts, 'decoded': [self.decode(d) for d in parts]}
+        if preset == 'current' and self.transport:
+            result['scene_field'] = self.scene
         if output is not None:
             write_json(output, result)
         return result

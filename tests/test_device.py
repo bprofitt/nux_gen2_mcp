@@ -358,3 +358,23 @@ def test_invalid_model_id_never_normalizes_to_cabinet_name(dev, bad_id):
     with pytest.raises(ValueError):
         dev.set_model('ir', bad_id)
     assert not ccs(dev)
+
+
+def test_current_export_records_only_a_stable_position_field(dev, tmp_path, monkeypatch):
+    parts = dev.read_current()
+    dev.transport = object()
+    dev.scene = 1
+    monkeypatch.setattr(dev, 'read_preset', lambda cmd, prog: parts)
+    monkeypatch.setattr(dev, 'refresh_position', lambda: dev.current_program)
+    assert dev.export_preset('current')['scene_field'] == 1
+    changes = iter([1, 2])
+
+    def refresh():
+        dev.scene = next(changes)
+        return dev.current_program
+
+    monkeypatch.setattr(dev, 'refresh_position', refresh)
+    destination = tmp_path / 'unstable.json'
+    with pytest.raises(RuntimeError, match='Position changed'):
+        dev.export_preset('current', destination)
+    assert not destination.exists()

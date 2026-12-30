@@ -24,6 +24,8 @@ def controller_info():
         'ir_library_available': root.is_dir(),
         'nam2namb_available': bool(shutil.which(os.environ.get('MG30_NAM2NAMB', 'nam2namb'))),
         'nam_upload_enabled': False,
+        'local_video_decoder_available': bool(shutil.which('ffmpeg')),
+        'ir_index_available': (data_dir(create=False) / 'ir-catalogue-v1.sqlite3').is_file(),
     }
 
 

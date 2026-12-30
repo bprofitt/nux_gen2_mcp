@@ -1,5 +1,39 @@
 # Development status
 
+## 0.5.0 development build, 2026-12-30
+
+Continues `0d4ab74` on `codex/gen2-workflow-recovery`. **509 tests passed
+on each of Python 3.10, 3.12 and 3.13**, with FFmpeg and the optional real
+A2-Lite converter available. Tests include a real stdio client, a simulated
+pedal, three known synthetic cabinet responses and a complete synthetic
+128-slot bank. Physical 0.5.0 results are pending. Start with the
+[slippy handoff](SLIPPY-VALIDATION.md).
+
+| Area | Implemented | Still to verify |
+|---|---|---|
+| Stock controls | [Terminal editor](EDITOR.md), exported A/B, temporary profiles, separate MIDI input for grouped stomps and expression | Audible changes, switch latency, physical scene correspondence, releases and timing on real controllers |
+| Tone matching | [Time windows, blind shortlist, preference ratings, measured IR search, two-IR blend](TONE-MATCHING.md) | Test on the player's own recordings and library. Compare the chosen cabinet through the physical unit. |
+| Protection | Resumable bank reads, complete tone checksums and optional independent traffic audit | Original stock pedal response counts, timeouts, recovery and power cycling |
+| Firmware boundary | [Scissors comparison](STOCK-FEATURES.md) and local host equivalents | No change to pedal firmware, routing engine, USER AMP loading or COLLECTION writes |
+
+## Suggested next experiments
+
+1. **Calibrate each guitar.** Capture the same short test with neck and
+   bridge pickups at known input levels. Store per-guitar gain and EQ
+   starting points. Test whether switching instruments preserves headroom
+   and pick dynamics.
+2. **Learn by listening.** Use paired blind choices to propose a third
+   cabinet between two favorites. Hold back earlier comparisons to test
+   whether recommendations improve over simple context ratings.
+3. **Repeat a take through the rig.** Explore a low-level reamp workflow on
+   slippy with verified USB channel routing, loop prevention and automatic
+   level matching. Compare every revision against the same dry performance.
+4. **Build a rehearsal set list.** Flag missing cabinets, changes requiring
+   a different scene or model, and volume jumps measured from actual
+   recordings. Keep all transitions manual until switch timing is qualified.
+
+These are proposed experiments. Existing hardware research tasks remain below.
+
 ## 0.4.0 development build, 2026-12-30
 
 Continues the controller branch at `fd84b20`. The [user guide](USER-GUIDE.md)

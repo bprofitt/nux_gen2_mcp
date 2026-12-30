@@ -31,3 +31,8 @@ preset browsing and IR management do not run them. Identification checks
 the returned model and version strings. They cannot establish firmware
 provenance if a modified device returns the same strings. There is no
 firmware installation, custom firmware support or new asset write protocol.
+
+The [stock feature comparison](../docs/STOCK-FEATURES.md) maps Scissors
+v0.3.0 goals to 0.5.0 controller operations, stock pedal features and
+unsupported changes. The external MIDI gestures are interpreted on Linux.
+They provide no evidence for a new command on the MG-30.

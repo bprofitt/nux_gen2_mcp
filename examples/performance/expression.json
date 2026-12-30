@@ -1,0 +1,28 @@
+{
+  "preset": "07A",
+  "scene": 0,
+  "channel": 1,
+  "models": {
+    "amp": "Dual Rect",
+    "dly": "Analog Delay",
+    "rvb": "Room"
+  },
+  "profiles": {
+    "middle": {
+      "amp": {"knobs": {"gain": 35}},
+      "dly": {"knobs": {"echo": 28}},
+      "rvb": {"knobs": {"level": 25}}
+    }
+  },
+  "bindings": [
+    {
+      "cc": 11,
+      "mode": "expression",
+      "targets": [
+        {"block": "amp", "knob": "gain", "min": 20, "max": 50},
+        {"block": "dly", "knob": "echo", "min": 40, "max": 16},
+        {"block": "rvb", "knob": "level", "min": 15, "max": 35}
+      ]
+    }
+  ]
+}

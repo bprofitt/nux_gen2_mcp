@@ -1,5 +1,42 @@
 # Native Linux user guide
 
+## Choose your starting point
+
+- [Match a recording](TONE-MATCHING.md) with local audio or video time
+  windows, measured IR recommendations and blind listening tests.
+- [Open the terminal editor](EDITOR.md) to compare the live chain with the
+  stored sound. Enable temporary edits explicitly with `mg30 editor --edit`.
+- [Build host profiles](PERFORMANCE.md) from your own exports and use a
+  separate USB MIDI input for multi-block switches and expression controls.
+- [Check stock feature coverage](STOCK-FEATURES.md) and [validate hardware](SLIPPY-VALIDATION.md)
+  before relying on new controller behavior.
+
+## Back up presets and paired IRs as a bank
+
+Choose a new private directory outside the checkout. The default inclusive
+range is 0 through 127. Keep the pedal connected and idle. An entire bank
+needs more than ten thousand reads and can take several minutes.
+
+```bash
+mg30 bank-backup /private/my-bank --first 124 --last 127
+mg30 bank-inspect /private/my-bank
+mg30 bank-backup /private/my-bank --first 124 --last 127 --resume
+mg30 tone-compare /private/my-bank/32D.json
+```
+
+The first command writes a plan, one checked tone archive per program and
+a final manifest. Inspection verifies all available files offline and returns
+a private index. Incomplete runs exit nonzero. Resume checks the same range
+and compares every saved tone with the pedal before adding missing ones.
+A mismatch stops the operation. Start a new bank after intentional changes.
+Keep the original. Use the same physical unit because identical firmware
+strings cannot establish device identity.
+
+Bank files contain the three stored parts and paired IR audio, graph and
+metadata. Use a separate export for unsaved work. NAM, COLLECTION and global
+settings are excluded. Recover individual components using `tone-restore`
+after checking the plan from `tone-compare`. There is no bulk write.
+
 ## Check the active controller
 
 Follow the [installation instructions](../README.md) and activate the virtual

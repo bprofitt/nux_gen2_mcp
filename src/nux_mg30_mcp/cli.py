@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 
 from . import (
     __version__,
@@ -11,6 +12,7 @@ from . import (
     patches,
     preset_diff,
     tone_archive,
+    tone_cli,
     workflows,
 )
 from . import protocol as P
@@ -25,6 +27,42 @@ def build_parser():
     parser.add_argument('--capture', help='Private directory for JSONL TX/RX and binary SysEx')
     sub = parser.add_subparsers(dest='command', required=True)
     sub.add_parser('doctor', help='Show the active installation, write policy and IR library offline')
+    tone_cli.add_commands(sub)
+    editor = sub.add_parser('editor', help='Open the terminal editor for the active preset', allow_abbrev=False)
+    editor.add_argument('--edit', action='store_true', help='Allow verified temporary edits')
+    check = sub.add_parser('qualify-stock', help='Capture a private read-only qualification on v6.0.5',
+                           allow_abbrev=False)
+    check.add_argument('preset', help='One stored target for read-only comparison')
+    check.add_argument('output', help='New private directory outside the source tree')
+    check.add_argument('--audit', action='store_true', help='Check a fresh --capture against expected read counts')
+    check.add_argument('--nam-slot', type=int)
+    check.add_argument('--nam-source')
+    check.add_argument('--submodel', type=int, default=0)
+    check.add_argument('--collection-slot', type=int)
+    check.add_argument('--collection-source')
+    bank = sub.add_parser('bank-backup', help='Archive a range of stored presets and paired IRs',
+                          allow_abbrev=False)
+    bank.add_argument('output', help='New directory, or the same directory with --resume')
+    bank.add_argument('--first', type=int, default=0)
+    bank.add_argument('--last', type=int, default=127)
+    bank.add_argument('--resume', action='store_true')
+    bank_info = sub.add_parser('bank-inspect', help='Check a bank archive and list its contents offline')
+    bank_info.add_argument('directory')
+    generate = sub.add_parser('performance-build', help='Build guarded A/B profiles from edit-buffer exports')
+    generate.add_argument('export')
+    generate.add_argument('output')
+    generate.add_argument('--alternate', help='Second export of the same preset and scene after edits')
+    generate.add_argument('--scene', type=int, help='Scene field for older untagged exports')
+    for command, desc in (('performance-preview', 'Check host profiles and MIDI mappings offline'),
+                          ('performance-apply', 'Apply one temporary profile to the active preset'),
+                          ('performance-live', 'Use a separate MIDI controller for host performance mappings')):
+        profile = sub.add_parser(command, help=desc, allow_abbrev=False)
+        profile.add_argument('file')
+        if command == 'performance-apply':
+            profile.add_argument('profile')
+        elif command == 'performance-live':
+            profile.add_argument('--controller', required=True, help='Exact external MIDI input name')
+            profile.add_argument('--seconds', type=int, default=60)
     sub.add_parser('ports', help='List MIDI inputs and outputs')
     models = sub.add_parser('models', help='Browse the local model and control map offline')
     models.add_argument('block', nargs='?', default='')
@@ -213,6 +251,20 @@ def _connected(dev, args):
     command = args.command
     if command == 'connect':
         return {'identity': dev.identity, 'qualification': dict(dev.qualification)}
+    if command == 'editor':
+        from .editor import run_editor
+        return run_editor(dev, args.edit)
+    if command == 'performance-apply':
+        from .performance import apply_performance
+        return apply_performance(dev, args.file, args.profile)
+    if command == 'performance-live':
+        from .performance import listen_performance
+        def ready():
+            print(f'Listening on the external controller for {args.seconds} seconds.', file=sys.stderr, flush=True)
+        return listen_performance(dev, args.file, args.controller, args.seconds, ready=ready)
+    if command == 'bank-backup':
+        from .bank import backup_bank
+        return backup_bank(dev, args.output, args.first, args.last, resume=args.resume)
     if command == 'tone-backup':
         return tone_archive.backup_tone(dev, args.preset, args.output)
     if command == 'tone-compare':
@@ -298,6 +350,20 @@ def _connected(dev, args):
 
 def _run(args):
     command = args.command
+    if hasattr(args, 'offline'):
+        return args.offline(args)
+    if command == 'editor':
+        from .editor import require_terminal
+        require_terminal()
+    if command == 'bank-inspect':
+        from .bank import inspect_bank
+        return inspect_bank(args.directory)
+    if command == 'performance-build':
+        from .performance import build_performance
+        return build_performance(MG30(), args.export, args.output, args.alternate, scene=args.scene)
+    if command == 'performance-preview':
+        from .performance import preview_performance
+        return preview_performance(MG30(), args.file)
     if command == 'doctor':
         return workflows.controller_info()
     if command == 'gen2-catalogue':
@@ -341,13 +407,35 @@ def _run(args):
         return {'inputs': mido.get_input_names(), 'outputs': mido.get_output_names()}
     if command == 'probe':
         return _probe(args)
-    if args.capture:
-        os.environ['MG30_CAPTURE_DIR'] = args.capture
+    previous = os.environ.get('MG30_CAPTURE_DIR')
     dev = MG30()
     try:
+        if args.capture:
+            os.environ['MG30_CAPTURE_DIR'] = args.capture
+        if command in ('qualify-stock', 'bank-backup'):
+            from .storage import guard_private_output
+            guard_private_output(Path(args.output).expanduser(), separate_capture=True)
+        if command == 'qualify-stock':
+            from .qualification import audit_traffic, qualify_stock
+            if args.audit:
+                if not args.capture:
+                    raise ValueError('Use --capture with a new directory for the audit')
+                raw = Path(args.capture).expanduser()
+                if raw.is_symlink() or raw.exists():
+                    raise FileExistsError('An audit needs a new capture directory')
+            report = qualify_stock(dev, args.preset, args.output, nam_slot=args.nam_slot,
+                                   nam_source=args.nam_source, submodel=args.submodel,
+                                   collection_slot=args.collection_slot, collection_source=args.collection_source,
+                                   port_hint=args.port)
+            return audit_traffic(args.output, raw, report) if args.audit else report
         dev.connect(args.port)
         return _connected(dev, args)
     finally:
+        if args.capture:
+            if previous is None:
+                os.environ.pop('MG30_CAPTURE_DIR', None)
+            else:
+                os.environ['MG30_CAPTURE_DIR'] = previous
         dev.close()
 
 
@@ -356,7 +444,9 @@ def main(argv=None):
     try:
         result = _run(args)
         print(json.dumps(result, indent=2, allow_nan=False))
-        if (args.command in ('verify', 'ir-verify', 'nam-verify', 'nam-inspect', 'tone-compare', 'collection-read')
+        if args.command == 'qualify-stock' and result['status'] != 'passed':
+            return 1
+        if (args.command in ('verify', 'bank-inspect', 'ir-verify', 'nam-verify', 'nam-inspect', 'tone-compare', 'collection-read')
                 and result.get('verified') is False):
             return 1
         return 0

@@ -107,3 +107,20 @@ separately so an unexpected response can be reviewed before proceeding.
 Optional display qualification requires a separate authorized paired IR
 replacement. Verify the 600 values, the pedal display and audible behavior.
 Retain the original archive. No firmware change is part of these tests.
+
+## 0.5.0 validation pending on slippy
+
+Use the [step-by-step Codex handoff](SLIPPY-VALIDATION.md). Prior hardware
+success does not prove new behavior. Append a dated row for each tested
+stage with the revision and sanitized observations. Leave raw evidence local.
+
+| Stage | Status | Acceptance evidence |
+|---|---|---|
+| Connection and current buffer | Pending | Fresh traffic audit, no warning, stable program and all three parts |
+| Stored pair and bank | Pending | Original pair comparison, verified resume, complete manifest, unchanged unrelated tones |
+| Editor and A/B | Pending | Expected live values, heard change, exact recovery of original payloads |
+| External MIDI | Pending | Tap, long press, latch, held release, timeout, measured sweep and latency |
+| Manual scenes | Pending | Physical labels in both directions, stable program, event and field evidence |
+| Optional NAM and COLLECTION | Pending | Known populated sources, two complete reads, correct addressing and local comparison |
+| Local cabinet tools | Pending | Player's own library, chosen blind cabinet, matched playback, original files intact |
+| Scratch pair | Pending | Guarded write and no-op, automatic backups, display and sound, reselect, reboot and verified recovery |

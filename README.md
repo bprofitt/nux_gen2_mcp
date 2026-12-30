@@ -5,9 +5,13 @@ through an MCP host. Browse models and cabinet impulse responses (IRs), check
 tone recipes offline, audition edits over USB MIDI, and save one preset at a
 time with an automatic backup and full readback.
 
-Version **0.4.0** is a source development build. The new workflows have
+Version **0.5.0** is a source development build. The new workflows have
 offline tests. The [hardware record](docs/HARDWARE-TESTS.md) separates earlier
 pedal results from checks still needed for this version.
+
+See [which Scissors features work on stock firmware](docs/STOCK-FEATURES.md),
+[how to match a recording](docs/TONE-MATCHING.md) and the
+[Codex hardware handoff for slippy](docs/SLIPPY-VALIDATION.md).
 
 ## Get started
 
@@ -34,6 +38,12 @@ to confirm its version, Python interpreter, write policy and IR library.
 
 | Goal | CLI | MCP |
 |---|---|---|
+| Match a local reference window to a pre-cab take | `tone-match`, `tone-analyze`, `tone-compare-audio` | `match_tone`, `analyze_tone_reference`, `compare_tone_audio` |
+| Build a measured IR shortlist and learn preferences | `ir-index`, `ir-recommend`, `ir-rate` | `index_irs`, `recommend_irs`, `rate_ir` |
+| Listen blind and mix two cabinets | `ir-audition`, `ir-reveal`, `ir-blend` | `audition_irs`, `reveal_irs`, `blend_irs` |
+| Inspect the live chain and compare stored controls | [`editor`](docs/EDITOR.md) | CLI only |
+| Build and trigger guarded groups of edits | [`performance-build`, `performance-preview`, `performance-apply`, `performance-live`](docs/PERFORMANCE.md) | `build_performance`, `preview_performance`, `apply_performance`. Live listening is CLI only. |
+| Back up whole banks and check a stock device | `bank-backup`, `bank-inspect`, `qualify-stock` | `backup_bank`, `inspect_bank`, `qualify_stock`. Traffic audit is CLI only. |
 | Inspect models and a tone recipe offline | `models`, `patch-preview` | `list_models`, `preview_patch` |
 | Search GEN2 control labels offline | `gen2-catalogue` | `gen2_catalogue` |
 | Review QuickTone banks and compare sounds | `quicktone-inspect`, `preset-diff` | `inspect_quicktone_patch`, `diff_presets` |
@@ -49,6 +59,10 @@ to confirm its version, Python interpreter, write policy and IR library.
 | Compare COLLECTION audio (experimental) | `collection-read` | `read_collection_ir` |
 | Back up or compare NAM weights (experimental) | `nam-backup`, `nam-inspect`, `nam-verify` | `backup_nam`, `inspect_nam_backup`, `verify_nam` |
 
+Use the MCP prompt `match_guitar_tone` to guide an assistant through a blind
+comparison. Supply local audio or video and time ranges. YouTube links
+provide timestamps only. The controller never downloads recordings.
+
 **Writes are single-destination.** Normal mode accepts explicit slots without
 changing environment variables. Preset writes replace the named destination.
 Changing an occupied IR also requires `--replace` or `replace=true`.
@@ -62,7 +76,7 @@ See [development status](docs/DEVELOPMENT-STATUS.md) for open hardware work.
 | Environment variable | Purpose |
 |---|---|
 | `MG30_PORT` | Port-name substring for ambiguous discovery |
-| `MG30_DATA_DIR` | Private backups and patches, default `~/.nux-mg30-mcp` |
+| `MG30_DATA_DIR` | Private backups, patches, IR cache and ratings, default `~/.nux-mg30-mcp` |
 | `MG30_CAPTURE_DIR` | Optional private MIDI captures |
 | `MG30_IR_LIBRARY` | WAV source directory, default `/home/barton/NUX-MG30/IRs` |
 | `MG30_WRITE_MODE` | `normal` by default, or `scratch` for qualification |
