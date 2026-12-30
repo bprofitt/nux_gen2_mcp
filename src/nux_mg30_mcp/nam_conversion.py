@@ -7,14 +7,20 @@ import hashlib
 import json
 import math
 import os
-from pathlib import Path
 import shutil
 import struct
 import subprocess
 import tempfile
 import zlib
+from pathlib import Path
 
-from .nam import LITE_DILATIONS, LITE_KERNELS, inspect_model_constraints
+from .nam import (
+    LITE_DILATIONS,
+    LITE_KERNELS,
+    inspect_model_constraints,
+    parse_nam,
+    select_model,
+)
 
 
 def validate_a2lite_namb(raw):
@@ -24,13 +30,18 @@ def validate_a2lite_namb(raw):
     magic, version, flags, size, offset, count, block_size, crc, reserved = struct.unpack_from('<IHH6I', raw)
     if magic != 0x4E414D42 or version != 1 or flags or reserved:
         raise ValueError('Unsupported NAMB header')
-    if size != len(raw) or offset % 4 or offset < 80+block_size or offset+count*4 != size:
+    block_end = 80 + block_size
+    if (size != len(raw) or offset != ((block_end + 3) & ~3)
+            or offset+count*4 != size or any(raw[block_end:offset])):
         raise ValueError('Invalid NAMB section bounds')
     if zlib.crc32(raw[:24]+raw[28:]) != crc:
         raise ValueError('NAMB CRC mismatch')
     if count != 1871:
         raise ValueError('GEN2 preparation requires A2-Lite with 1871 weights')
-    rate = struct.unpack_from('<d', raw, 36)[0]
+    # Metadata flags identify optional loudness and input/output level values.
+    rate, *levels = struct.unpack_from('<4d', raw, 36)
+    if raw[35] & ~7 or any(raw[68:80]) or not all(math.isfinite(v) for v in levels):
+        raise ValueError('Invalid NAMB metadata')
     if rate != 48000:
         raise ValueError('GEN2 preparation requires a 48000 Hz model')
     arch, unused, config_size = struct.unpack_from('<BBH', raw, 80)
@@ -55,7 +66,7 @@ def validate_a2lite_namb(raw):
         raise ValueError('Unsupported A2-Lite layer shape')
     if take('<BHB') != (1, 1, 0):
         raise ValueError('Unsupported layer1x1')
-    active, out_channels, groups, pad = take('<BHHB')
+    active, _out_channels, groups, pad = take('<BHHB')
     if active or groups != 1 or pad:
         raise ValueError('Unsupported head1x1')
     for _ in range(8):
@@ -89,19 +100,15 @@ def convert_nam(source, output, submodel=0):
     The selected model is copied to a temporary file; originals remain intact.
     """
     path = Path(source).expanduser()
-    if path.stat().st_size > 64*1024*1024:
+    with path.open('rb') as stream:
+        raw_source = stream.read(64 * 1024 * 1024 + 1)
+    if len(raw_source) > 64 * 1024 * 1024:
         raise ValueError('NAM exceeds 64 MiB limit')
-    raw_source = path.read_bytes()
-    model = json.loads(raw_source)
+    model = parse_nam(raw_source)
     checks = inspect_model_constraints(model, submodel)
-    if checks['constraint_errors']:
-        raise ValueError('; '.join(checks['constraint_errors']))
-    if model['architecture'] == 'SlimmableContainer':
-        model = model['config']['submodels'][submodel]['model']
-    if len(model['config']['layers']) != 1 or model['config']['layers'][0]['channels'] != 3:
-        raise ValueError('GEN2 preparation requires one A2-Lite layer array, 3 channels')
-    if model.get('sample_rate') != 48000:
-        raise ValueError('GEN2 preparation requires a 48000 Hz model')
+    if not checks['offline_conversion_candidate']:
+        raise ValueError('; '.join(checks['offline_conversion_errors']))
+    model = select_model(model, submodel)
     destination = Path(output).expanduser()
     if destination.exists():
         raise FileExistsError(destination)
@@ -111,9 +118,12 @@ def convert_nam(source, output, submodel=0):
     with tempfile.TemporaryDirectory(prefix='mg30-nam-') as directory:
         selected = Path(directory)/'selected.nam'
         converted = Path(directory)/'converted.namb'
-        selected.write_text(json.dumps(model))
-        run = subprocess.run([converter, str(selected), str(converted)],
-                             capture_output=True, text=True, timeout=60)
+        selected.write_text(json.dumps(model, allow_nan=False))
+        try:
+            run = subprocess.run([converter, str(selected), str(converted)],
+                                 check=False, capture_output=True, text=True, timeout=60)
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError('nam2namb timed out after 60 seconds') from exc
         if run.returncode:
             raise ValueError('nam2namb failed: '+run.stderr[-2000:])
         raw = converted.read_bytes()
@@ -121,7 +131,8 @@ def convert_nam(source, output, submodel=0):
     expected = struct.pack('<1871f', *model['weights'])
     if raw[result['weights_offset']:] != expected:
         raise ValueError('Converter changed selected model weights')
-    with destination.open('xb') as stream:
+    with open(destination, 'xb', opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
         stream.write(raw)
-    return {**result, 'output': str(destination), 'sha256': hashlib.sha256(raw).hexdigest(),
+    return {**result, 'output': str(destination), 'submodel': submodel,
+            'sha256': hashlib.sha256(raw).hexdigest(),
             'source_sha256': hashlib.sha256(raw_source).hexdigest()}

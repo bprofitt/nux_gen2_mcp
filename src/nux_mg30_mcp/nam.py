@@ -1,55 +1,152 @@
-"""GEN2 NAM metadata reads. Model writes/conversion remain unqualified."""
+"""GEN2 NAM inspection and read-only slot metadata. Model loading is disabled."""
+import json
 import math
 import struct
+
 from .protocol import HEADER
 
 LITE_KERNELS = [6]*14 + [15, 15] + [6]*7
 LITE_DILATIONS = [1, 3, 7, 17, 41, 101, 239, 1, 3, 7, 17, 41,
                   101, 239, 1, 13, 1, 3, 7, 17, 41, 101, 239]
+_FLOAT32_MAX = float.fromhex('0x1.fffffep+127')
+
+
+def _require_model(value):
+    if isinstance(value, dict):
+        return value
+    raise ValueError('NAM JSON must be an object')
+
+
+def parse_nam(raw: bytes) -> dict:
+    """Parse once with the same numeric and object rules for inspection and conversion."""
+    def number(token):
+        value = float(token)
+        if not math.isfinite(value):
+            raise ValueError('NAM numbers must be finite')
+        return value
+
+    def unique_fields(pairs):
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise ValueError('Duplicate NAM JSON field')
+        return obj
+
+    try:
+        model = json.loads(raw, parse_float=number, parse_constant=number,
+                           object_pairs_hook=unique_fields)
+    except RecursionError as exc:
+        raise ValueError('NAM JSON nesting exceeds parser limit') from exc
+    return _require_model(model)
+
+
+def _object(value):
+    return value if isinstance(value, dict) else {}
+
+
+def _children(model):
+    children = _object(model.get('config')).get('submodels')
+    return children if isinstance(children, list) else []
+
+
+def select_model(model, submodel):
+    _require_model(model)
+    if type(submodel) is not int or submodel < 0:
+        raise ValueError('Submodel index must be a non-negative integer')
+    if model.get('architecture') == 'SlimmableContainer':
+        children = _children(model)
+        if not children:
+            raise ValueError('Expected a non-empty config.submodels array')
+        if submodel >= len(children):
+            raise ValueError('Submodel index out of range')
+        model = _object(children[submodel]).get('model')
+        if not isinstance(model, dict):
+            raise ValueError('Expected a submodel with a model object')
+    elif submodel:
+        raise ValueError('Plain models only have submodel 0')
+    return model
+
+
+def _conversion_errors(model, layers, layer):
+    """Additional checks for the one topology supported by the offline converter."""
+    errors = []
+    config = model['config']
+    if len(layers) != 1 or layer['channels'] != 3:
+        errors.append('GEN2 preparation requires one A2-Lite layer array, 3 channels')
+    if model.get('sample_rate') != 48000:
+        errors.append('GEN2 preparation requires a 48000 Hz model')
+    if not isinstance(model.get('version'), str) or not model['version']:
+        errors.append('A model version string is required')
+    mono = (config.get('in_channels', 1), layer.get('input_size'), layer.get('condition_size'))
+    if (config.get('head') is not None or 'condition_dsp' in config
+            or any(type(n) is not int or n != 1 for n in mono)):
+        errors.append('Expected mono input, condition size 1, no global head or condition DSP')
+    groups = (layer.get('groups_input', 1), layer.get('groups_input_mixin', 1),
+              layer['layer1x1'].get('groups'), layer['head1x1'].get('groups'))
+    output = layer['head1x1'].get('out_channels')
+    if (any(type(n) is not int or n != 1 for n in groups)
+            or type(output) is not int or not 1 <= output <= 65535):
+        errors.append('Expected ungrouped layers and a head1x1 channel count')
+    gating = layer.get('gating_mode', 'none')
+    if (layer.get('gated', False) is not False
+            or gating not in ('none', ['none'] * len(LITE_DILATIONS))):
+        errors.append('Gating is not supported')
+    for key, film in layer.items():
+        if not str(key).endswith('_film') or film is False:
+            continue
+        if not isinstance(film, dict) or film.get('active') is not False or film.get('groups', 1) != 1:
+            errors.append('Active FiLM or unsupported grouping')
+            break
+    return errors
+
+
+def _report(errors, expected=None, extra=()):
+    return {'constraint_errors': errors, 'known_constraints_pass': not errors,
+            'expected_weight_count': expected, 'upload_enabled': False,
+            'offline_conversion_candidate': not errors and not extra,
+            'offline_conversion_errors': [*errors, *extra],
+            'device_compatibility': 'unqualified',
+            'qualification': 'Static checks only. Offline conversion requires independent NAMB validation.'}
 
 
 def inspect_model_constraints(model, submodel=0):
-    """Report source-derived necessary constraints, never upload readiness.
+    """Separate necessary lite-family checks from offline A2-Lite preflight.
 
-    VA b24470 selects config.layers[0]; b23840 validates its kernel/dilation
+    VA b24470 selects config.layers[0]. VA b23840 validates its kernel/dilation
     pattern, head and activation. Additional device-side limits remain unknown.
     """
+    try:
+        model = select_model(model, submodel)
+    except ValueError as exc:
+        return _report([str(exc)])
     errors = []
-    architecture = model.get('architecture')
-    if architecture == 'SlimmableContainer':
-        children = model.get('config', {}).get('submodels', [])
-        if type(submodel) is not int or not 0 <= submodel < len(children):
-            return {'constraint_errors': ['Submodel index out of range'], 'upload_enabled': False}
-        model = children[submodel].get('model', {})
-        architecture = model.get('architecture')
-    elif submodel != 0:
-        errors.append('Plain models only have submodel 0')
-    if architecture != 'WaveNet':
+    if model.get('architecture') != 'WaveNet':
         errors.append('QuickTone lite parser requires WaveNet or a WaveNet submodel')
-    layers = model.get('config', {}).get('layers', [])
+    layers = _object(model.get('config')).get('layers')
     if not isinstance(layers, list) or not layers or not isinstance(layers[0], dict):
-        errors.append('Expected config.layers with a layer object')
-        layer = {}
-    else:
-        layer = layers[0]
-    kernels = layer.get('kernel_sizes')
-    if kernels is None and 'kernel_size' in layer:
-        kernels = [layer['kernel_size']] * len(layer.get('dilations', []))
-    if kernels != LITE_KERNELS:
-        errors.append('Kernel pattern differs from QuickTone lite family')
-    if layer.get('dilations') != LITE_DILATIONS:
-        errors.append('Dilation pattern differs from QuickTone lite family')
-    head = layer.get('head', {})
-    if head.get('kernel_size') != 16 or head.get('out_channels') != 1 or head.get('bias') is not True:
+        return _report([*errors, 'Expected config.layers with a layer object'])
+    layer = layers[0]
+    # The required kernel sequence is nonuniform, so scalar kernel_size cannot match.
+    for field, pattern in (('kernel_sizes', LITE_KERNELS), ('dilations', LITE_DILATIONS)):
+        values = layer.get(field)
+        if values != pattern or any(type(value) is not int for value in values):
+            errors.append(f'{field} pattern differs from QuickTone lite family')
+    head = _object(layer.get('head'))
+    if (type(head.get('kernel_size')) is not int or head['kernel_size'] != 16
+            or type(head.get('out_channels')) is not int
+            or head['out_channels'] != 1 or head.get('bias') is not True):
         errors.append('Head requires kernel_size=16, out_channels=1, bias=true')
-    if layer.get('layer1x1', {}).get('active') is not True:
+    if _object(layer.get('layer1x1')).get('active') is not True:
         errors.append('layer1x1.active must be true')
-    if layer.get('head1x1', {}).get('active') is not False:
+    if _object(layer.get('head1x1')).get('active') is not False:
         errors.append('head1x1.active must be false')
     activations = layer.get('activation')
-    activations = activations if isinstance(activations, list) else [activations]
-    if not activations or any(not isinstance(a, dict) or a.get('type') != 'LeakyReLU'
-                             or a.get('negative_slope') != 0.01 for a in activations):
+    if isinstance(activations, list):
+        if len(activations) != len(LITE_DILATIONS):
+            errors.append('Expected one activation per dilation')
+    else:
+        activations = [activations]
+    if any(not isinstance(a, dict) or a.get('type') != 'LeakyReLU'
+           or a.get('negative_slope') != 0.01 for a in activations):
         errors.append('Activation must be qualified LeakyReLU(0.01) object(s)')
     channels = layer.get('channels')
     if type(channels) is not int or not 1 <= channels <= 128:
@@ -57,17 +154,52 @@ def inspect_model_constraints(model, submodel=0):
         expected = None
     else:
         expected = 179*channels*channels + 86*channels + 2
-    if layer.get('bottleneck', channels) != channels:
+    bottleneck = layer.get('bottleneck', channels)
+    if type(bottleneck) is not int or bottleneck != channels:
         errors.append('bottleneck must equal channels')
     weights = model.get('weights')
-    if not isinstance(weights, list) or len(weights) != expected:
+    if expected is not None and (not isinstance(weights, list) or len(weights) != expected):
         errors.append(f'Weight count must equal {expected}')
-    elif any(type(w) not in (int, float) or not math.isfinite(w) for w in weights):
-        errors.append('Weights must be finite numbers')
-    return {'constraint_errors': errors, 'known_constraints_pass': not errors,
-            'expected_weight_count': expected, 'upload_enabled': False,
-            'device_compatibility': 'unqualified',
-            'qualification': 'necessary static constraints; conversion and hardware loading unqualified'}
+    elif expected is not None and any(type(w) not in (int, float)
+                                      or not -_FLOAT32_MAX <= w <= _FLOAT32_MAX for w in weights):
+        errors.append('Weights must be finite numbers in float32 range')
+    return _report(errors, expected, _conversion_errors(model, layers, layer) if not errors else ())
+
+
+def inspect_nam(raw: bytes) -> dict:
+    """Summarize each container child without returning its weight arrays."""
+    model = parse_nam(raw)
+    weights = model.get('weights')
+    result = {'kind': 'nam', 'architecture': model.get('architecture'),
+              'version': model.get('version'), 'sample_rate': model.get('sample_rate'),
+              'weight_count': len(weights) if isinstance(weights, list) else None,
+              'gen2_constraints': inspect_model_constraints(model)}
+    if model.get('architecture') != 'SlimmableContainer':
+        result['config'] = model.get('config')
+        return result
+
+    summaries, candidates = [], []
+    for index, entry in enumerate(_children(model)):
+        child = _object(_object(entry).get('model'))
+        weights = child.get('weights')
+        layers = _object(child.get('config')).get('layers')
+        layer = _object(layers[0]) if isinstance(layers, list) and layers else {}
+        checks = inspect_model_constraints(model, index) if index else result['gen2_constraints']
+        if checks['offline_conversion_candidate']:
+            candidates.append(index)
+        summaries.append({
+            'index': index, 'max_value': _object(entry).get('max_value'),
+            'name': _object(child.get('metadata')).get('name'),
+            'architecture': child.get('architecture'), 'channels': layer.get('channels'),
+            'sample_rate': child.get('sample_rate'),
+            'weight_count': len(weights) if isinstance(weights, list) else None,
+            'offline_conversion_candidate': checks['offline_conversion_candidate'],
+            'offline_conversion_errors': checks['offline_conversion_errors'],
+            'upload_enabled': False,
+        })
+    result.update(submodel_count=len(summaries), submodels=summaries,
+                  offline_conversion_candidates=candidates)
+    return result
 
 
 def pack_bits(raw):
@@ -104,7 +236,7 @@ def inspect_namb(raw):
     """Inspect recovered header fields without declaring device compatibility.
 
     VA b250c0 accepts version 1 and infers channels from a lite-family weight
-    count. Header magic and conversion semantics are not yet qualified.
+    count. Full offline A2-Lite validation is a separate check.
     """
     if len(raw) < 32:
         raise ValueError('Truncated NAMB header')
@@ -122,4 +254,4 @@ def inspect_namb(raw):
     return {'kind': 'namb', 'version': version, 'weight_count': count,
             'channels_inferred': channels, 'weights_offset': offset,
             'device_compatibility': 'unqualified', 'upload_enabled': False,
-            'qualification': 'header fields only; magic and conversion not qualified'}
+            'qualification': 'Header fields only. Full offline checks are reported separately.'}

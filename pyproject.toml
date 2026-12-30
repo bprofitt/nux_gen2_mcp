@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "nux-gen2-mcp"
-version = "0.2.0"
+version = "0.3.0"
 description = "MCP server that lets an AI assistant control a NUX MG-30 guitar processor over USB MIDI"
 readme = "README.md"
 license = "MIT"
@@ -18,6 +18,7 @@ classifiers = [
 ]
 dependencies = [
   "mcp>=1.2,<2",
+  "pydantic>=2,<3",
   "mido>=1.3",
   "python-rtmidi>=1.5",
   "numpy>=1.26",

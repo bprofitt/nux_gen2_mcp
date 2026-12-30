@@ -1,11 +1,13 @@
 # NAM protocol
 
-
-
-`mg30 nam-list` / MCP `list_nam_slots` read ten names and preserve raw metadata.
-`inspect-asset` accepts JSON `.nam` and provides limited `.namb` header inspection.
-Offline A2-Lite conversion is implemented; upload, selection and persistence remain **unqualified and disabled**.
-No persistent NAM destination has been approved.
+`mg30 nam-list` and MCP `list_nam_slots` read ten names and preserve raw
+metadata. Offline inspection reports necessary constraints separately from
+A2-Lite conversion eligibility. A SlimmableContainer includes a summary for
+each child and the indices of candidates. The pinned NAMCore A2 example
+produced byte-identical converted child 0 output using the installed
+controller on Python 3.10 and 3.13. Its A2-Full child was excluded.
+These are host-side results only. Upload, selection and persistence remain
+disabled. No persistent NAM destination has been approved.
 
 QuickTone VA4ae920 builds command58/00 with a 148-byte raw request: byte0 type0,
 byte1 slot0..9, byte2 subcommand4, remaining bytes zero. It uses a different
@@ -15,9 +17,10 @@ byte12 (32-byte field). All ten slots responded on the tested device.
 
 The NAMB parser VA b250c0 requires at least32 bytes, version uint16LE at4 equal1,
 weights offset uint32LE at12, count at16. It infers channels C in1..128 from
-count `179*C*C+86*C+2` and loads float32 weights. This is only header inspection:
-magic, architecture validation, conversion and device constraints remain open.
-Generic LSTM/ConvNet classes elsewhere in QuickTone do not establish support.
+count `179*C*C+86*C+2` and loads float32 weights. Header inspection alone
+cannot establish compatibility. The independent converter validation is
+described below. Generic LSTM and ConvNet classes elsewhere in QuickTone
+do not establish support.
 
 ## Necessary JSON constraints recovered with Ghidra
 

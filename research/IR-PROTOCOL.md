@@ -1,4 +1,4 @@
-# GEN2 asset workflow (0.2.0)
+# GEN2 IR protocol evidence
 
 ## Qualified IR operations
 
@@ -10,49 +10,30 @@ main/auxiliary bytes. A purchased 48 kHz mono PCM24 IR was prepared and uploaded
 with exact readback. The purchased IR also survived reboot byte-for-byte, and the user confirmed
 normal cabinet-filtered guitar sound.
 
-```bash
-mg30 ir-list
-mg30 ir-info 127
-mg30 ir-backup 127 /private/backups/ir127.json
-mg30 ir-prepare /private/IRs/original/cab.wav /private/IRs/converted/cab.json
-mg30 ir-upload 127 /private/IRs/converted/cab.json \
-  --name 'My Cabinet' --backup /private/backups/ir127-before-upload.json
-mg30 select 32D
-mg30 ir-select 127
-mg30 save 32D --name 'My Cabinet Tone'
-```
-
 Slot numbers are zero-based. QuickTone imports per-preset IRs using its current
 program index; slot 127 corresponds to preset 32D. `ir-select` requires matching
 current preset and occupied IR metadata. It selects model 20 (Third-party), then
 checks readback. It does not silently save or assign a different preset's IR.
 The separate QuickTone IR collection bank remains unqualified.
 
-MCP tools: `list_ir_slots`, `ir_slot_info`, `backup_ir`, `prepare_ir`, `upload_ir`,
-`select_custom_ir`. CLI and MCP share the same implementation. `backup_ir`
-returns the complete JSON data; `ir-backup` writes an exclusive new local file.
-Every upload saves an exclusive backup before sending any writes. ACKs are
-insufficient: name/status, every audio byte and every auxiliary byte must match.
-If a transfer fails, keep that backup; automatic rollback is not yet implemented.
+## Host behavior in 0.3.0
 
-## Conversion policy and limits
+See the [asset guide](../docs/ASSETS.md) for updated commands and conversion
+policy. The new host compares reversed audio blocks starting at sample offset
+2016. Only a complete comparison of all 8192 audio bytes and 1200 auxiliary
+bytes counts as a payload match. Raw restore preserves all 36 metadata bytes.
+Host-side SHA-256 covers both payloads and an additional digest also covers
+the original slot and metadata. No extra checksum is transmitted.
 
-Native source formats: mono/stereo WAV PCM8/16/24/32 or float32/64, sample rates
-8–384 kHz, file size at most 64 MiB. Stereo is averaged. SciPy polyphase resampling
-produces 48 kHz; the first 2048 samples are retained and short inputs zero-padded.
-Samples are reversed and serialized as little-endian float32 for the pedal.
+Write acknowledgements are checked against the 13-byte synthetic envelopes
+excluding F0 and F7. The physical ACK lengths need confirmation. Unknown
+status or address fields inside the ACK have no inferred semantics. A full
+readback confirms the result. Transfers never resume automatically from an ACK.
 
-Default spectral normalization follows the recovered QuickTone formula:
-16384-point transform, magnitude extrema over bins 136..1023, gain equal to
-`1/sqrt(min_magnitude * max_magnitude)`. `--normalization peak` and `none` are
-explicit alternatives. Silence, non-finite data and unstable/excessive gain are
-rejected. Native resampling/downmixing is not claimed bit-identical to JUCE.
-Original files are never modified. The prepared JSON records policy and hashes.
-
-**Graph limitation:** the 600 auxiliary uint16 values are currently a neutral
-flat display placeholder. Audio data is converted; QuickTone's visual response
-curve is not reproduced yet. No acoustic-equivalence claim follows from MIDI
-readback. Device processing length may differ from the 2048 samples transferred.
+The SVG and JSON response are computed offline from the transferred samples.
+They leave the auxiliary values unchanged. The native WAV converter still
+uses 600 repetitions of 152 for the graph. The original QuickTone graph
+mapping remains unknown.
 
 ## Wire evidence
 

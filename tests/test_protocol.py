@@ -47,10 +47,18 @@ def test_rename_touches_only_name_bytes():
     assert changed and min(changed) > 100
 
 
-@pytest.mark.parametrize("bad", ["", "x" * 17, "café"])
+@pytest.mark.parametrize("bad", ["", "   ", "x" * 17, "café", True, None])
 def test_invalid_names(bad):
     with pytest.raises(ValueError):
         P.name_slots(bad)
+
+
+@pytest.mark.parametrize("bad", [True, False, 1.0, None])
+def test_noninteger_programs_are_not_slot_numbers(bad):
+    with pytest.raises(ValueError):
+        P.preset_program(bad)
+    with pytest.raises(ValueError):
+        P.preset_name(bad)
 
 
 def test_write_message_framing():
@@ -58,3 +66,9 @@ def test_write_message_framing():
     assert w[:6] == [0x43, 0x58, 0x70, P.CMD_PRESET, P.OP_WRITE, 5]
     assert w[6:] == PART0[6:]
     assert P.read_request(P.CMD_CURRENT, 3, 1)[:7] == [0x43, 0x58, 0x70, 0x0C, 0x00, 3, 1]
+
+
+@pytest.mark.parametrize('size', [7, 12, 14, 87])
+def test_malformed_write_ack_lengths(size):
+    ack = P.HEADER + [P.CMD_COMMIT, P.OP_ACK] + [0] * (size - 5)
+    assert not P.is_reply(ack, P.CMD_COMMIT, P.OP_ACK)

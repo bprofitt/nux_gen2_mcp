@@ -1,15 +1,16 @@
 """Read-only asset inspection. Transfer compatibility is deliberately explicit."""
 import hashlib
-import json
 import struct
 from pathlib import Path
 
 
 def inspect_asset(filename: str) -> dict:
     path = Path(filename).expanduser()
-    if path.stat().st_size > 64 * 1024 * 1024:
+    limit = 64 * 1024 * 1024
+    with path.open('rb') as stream:
+        raw = stream.read(limit + 1)
+    if len(raw) > limit:
         raise ValueError('Asset exceeds inspection limit of 64 MiB')
-    raw = path.read_bytes()
     result = {'file': str(path), 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
               'device_compatibility': 'unqualified', 'upload_enabled': False}
     if path.suffix.lower() == '.wav':
@@ -36,28 +37,21 @@ def inspect_asset(filename: str) -> dict:
             pos = start + size + (size & 1)
         if fmt is None or not data_bytes:
             raise ValueError('WAV has no format or audio data')
-        encoding, channels, rate, byte_rate, align, bits = fmt
+        encoding, channels, rate, _byte_rate, align, bits = fmt
         if not channels or not rate or not align or data_bytes % align:
             raise ValueError('Invalid WAV channel/rate/frame alignment')
         frames = data_bytes // align
         result.update(kind='ir', encoding=encoding, channels=channels, sample_rate=rate,
                       bits_per_sample=bits, frames=frames, duration_seconds=frames/rate)
     elif path.suffix.lower() == '.nam':
-        model = json.loads(raw)
-        if not isinstance(model, dict):
-            raise ValueError('NAM JSON must be an object')
-        weights = model.get('weights')
-        result.update(kind='nam', architecture=model.get('architecture'),
-                      version=model.get('version'), sample_rate=model.get('sample_rate'),
-                      config=model.get('config'), weight_count=len(weights) if isinstance(weights, list) else None)
-        from .nam import inspect_model_constraints
-        result['gen2_constraints'] = inspect_model_constraints(model)
+        from .nam import inspect_nam
+        result.update(inspect_nam(raw))
     elif path.suffix.lower() == '.namb':
         from .nam import inspect_namb
         result.update(inspect_namb(raw))
         from .nam_conversion import validate_a2lite_namb
         try:
-            result['gen2_container'] = validate_a2lite_namb(raw)
+            result['gen2_container'] = {'valid': True, **validate_a2lite_namb(raw)}
         except ValueError as exc:
             result['gen2_container'] = {'valid': False, 'error': str(exc), 'upload_enabled': False}
     else:

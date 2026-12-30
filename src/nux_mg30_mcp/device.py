@@ -7,11 +7,16 @@ import os
 import re
 import threading
 import time
+from collections.abc import Callable
 from importlib import resources
+from itertools import islice
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from . import protocol as P
+from .storage import data_dir as data_dir
+from .storage import new_backup, read_json, write_json
+from .write_policy import permit_preset
 
 log = logging.getLogger("nux_mg30_mcp")
 
@@ -44,10 +49,18 @@ def load_device_map(path: str | os.PathLike | None = None) -> dict[str, Any]:
     return json.loads(resources.files(__package__).joinpath("data/device_map.json").read_text(encoding="utf-8"))
 
 
-def data_dir() -> Path:
-    d = Path(os.environ.get("MG30_DATA_DIR") or Path.home() / ".nux-mg30-mcp").expanduser()
-    d.mkdir(parents=True, exist_ok=True)
-    return d
+def _read_preset_file(path: str | os.PathLike) -> dict[str, Any]:
+    # A full 128-slot bank contains 84,480 MIDI bytes before JSON formatting.
+    return read_json(path, limit=4 * 1024 * 1024, label='preset')
+
+
+def _backup_parts(backup_file: str | os.PathLike, program: int) -> list[list[int]]:
+    data = _read_preset_file(backup_file)
+    key = P.preset_name(program)
+    if key not in data:
+        raise ValueError(f'{key} not found in preset backup')
+    P.validate_preset(data[key], P.CMD_PRESET, program)
+    return data[key]
 
 
 class MG30:
@@ -126,8 +139,8 @@ class MG30:
             try:
                 if p is not None:
                     p.close()
-            except Exception:  # noqa: BLE001
-                pass
+            except Exception:
+                log.debug('Could not close MIDI port', exc_info=True)
         self.port = self.inport = None
         self.transport = None
         self.live.clear()
@@ -139,6 +152,12 @@ class MG30:
     def ensure(self) -> None:
         if self.port is None:
             self.connect()
+
+    def ensure_gen2(self) -> None:
+        """Require the identified original MG-30 and the qualified GEN2 protocol."""
+        self.ensure()
+        if not self.identity or (self.identity.get('model'), self.identity.get('firmware')) != ('MG-30', 'v6.0.5'):
+            raise RuntimeError('Operation requires an MG-30 with GEN2 firmware v6.0.5')
 
     def on_incoming(self, msg: Any) -> None:
         self.incoming.append((time.time(), msg))
@@ -173,8 +192,7 @@ class MG30:
 
     def program(self, program: int, sync: bool = True) -> None:
         import mido
-        if not 0 <= program <= 127:
-            raise ValueError("program must be 0..127")
+        P.preset_name(program)
         self._send(mido.Message("program_change", channel=self.channel0, program=program))
         self.current_program = program
         if sync:
@@ -195,9 +213,11 @@ class MG30:
         end = time.monotonic() + timeout
         while time.monotonic() < end:
             if self.transport:
-                for msg in self.inport.iter_pending():
+                for msg in islice(self.inport.iter_pending(), 256):
                     self.transport.record('rx', msg)
                     self.on_incoming(msg)
+                    if time.monotonic() >= end:
+                        break
             for t, m in reversed(self.incoming):
                 if t < since:
                     break
@@ -208,15 +228,22 @@ class MG30:
 
     # --------------------------------------------------------------- presets
     def read_part(self, cmd: int, program: int, part: int) -> list[int] | None:
+        def matches(data):
+            return P.is_reply(data, cmd, P.OP_DATA, program, part)
+
+        request = P.read_request(cmd, program, part)
         if self.transport:
-            d = self.transport.query(P.read_request(cmd, program, part),
-                lambda d: P.is_reply(d, cmd, P.OP_DATA,
-                                    program if cmd == P.CMD_PRESET else None, part))
-            P.validate_part(d)
-            return d
-        t0 = time.time()
-        self.sysex(P.read_request(cmd, program, part))
-        return self.wait_for(t0, lambda d: P.is_reply(d, cmd, P.OP_DATA, part=part) and len(d) >= P.PART_LEN)
+            d = self.transport.query(request, matches)
+        else:
+            t0 = time.time()
+            self.sysex(request)
+            d = self.wait_for(t0, matches)
+            if d is None:
+                return None
+        P.validate_part(d)
+        if not matches(d):
+            raise ValueError('Unexpected preset reply for the requested program or part')
+        return d
 
     def read_preset(self, cmd: int, program: int) -> list[list[int]]:
         parts = []
@@ -228,47 +255,112 @@ class MG30:
         return parts
 
     def read_current(self) -> list[list[int]]:
+        self.ensure()
+        self.refresh_position()
         return self.read_preset(P.CMD_CURRENT, self.current_program or 0)
 
-    def write_preset(self, program: int, parts: list[list[int]]) -> dict[str, Any]:
-        """Write 3 parts to a memory slot, send the commit command and verify by reading back."""
-        from .write_policy import permit_preset
+    def export_preset(self, preset: int | str = 'current', output: str | os.PathLike | None = None) -> dict[str, Any]:
+        """Decode and optionally export one edit buffer or stored preset, including all raw parts."""
+        self.ensure()
+        parts = (self.read_current() if preset == 'current'
+                 else self.read_preset(P.CMD_PRESET, P.preset_program(preset)))
+        result = {'identity': self.identity, 'parts': parts, 'decoded': [self.decode(d) for d in parts]}
+        if output is not None:
+            write_json(output, result)
+        return result
+
+    def import_preset(self, file: str | os.PathLike, target: int | str) -> dict[str, Any]:
+        """Import one exported preset. Only the validated raw parts are authoritative."""
+        program = P.preset_program(target)
         permit_preset(program)
-        if len(parts) != P.PARTS:
-            raise ValueError('Exactly three preset parts required')
-        for i, d in enumerate(parts):
-            P.validate_part(d)
-            if d[6] != i:
-                raise ValueError('Preset parts must be ordered 0,1,2')
-        # A unique, exclusive file preserves the previous slot even if an ACK or
-        # subsequent readback fails. Never replace an earlier recovery file.
-        import json
-        import uuid
-        backup_dir = data_dir() / 'backups'
-        backup_dir.mkdir(parents=True, exist_ok=True)
-        previous = self.read_preset(P.CMD_PRESET, program)
-        backup_path = backup_dir / f"preset_{P.preset_name(program)}_{time.strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:8]}.json"
-        with backup_path.open('x', encoding='utf-8') as stream:
-            json.dump({P.preset_name(program): previous}, stream)
-        acks = []
-        for part, d in enumerate(parts):
-            t0 = time.time()
-            self.sysex(P.as_write(d, program))
-            acks.append(self.wait_for(t0, lambda r, p=part: P.is_reply(r, P.CMD_PRESET, P.OP_ACK, program, p)) is not None)
-            if not acks[-1]:
-                raise RuntimeError(f'Write part {part} not acknowledged; stopped before commit')
+        data = _read_preset_file(file)
+        parts = data.get('parts')
+        P.validate_preset(parts)
+        self.ensure()
+        if not self.identity or data.get('identity') != self.identity:
+            raise ValueError('Import model and firmware identity must match connected device')
+        return self.write_preset(program, parts)
+
+    def backup_presets(self, output: str | os.PathLike, first: int = 0, last: int = 127) -> dict[str, Any]:
+        """Create a new slot-keyed backup of an inclusive range of stored presets."""
+        P.preset_name(first)
+        P.preset_name(last)
+        if first > last:
+            raise ValueError('first must be <= last')
+        path = Path(output).expanduser()
+        if path.exists():
+            raise FileExistsError(f'Backup already exists: {path}')
+        self.ensure()
+        presets = {}
+        for program in range(first, last + 1):
+            parts = self.read_preset(P.CMD_PRESET, program)
+            P.validate_preset(parts, P.CMD_PRESET, program)
+            presets[P.preset_name(program)] = parts
+        write_json(path, presets)
+        return {'backup': str(path), 'presets': len(presets)}
+
+    def restore_preset(self, backup_file: str | os.PathLike, source: int | str,
+                       target: int | str | None = None) -> dict[str, Any]:
+        """Validate one slot in an automatic or range backup, then restore just that slot."""
+        src = P.preset_program(source)
+        program = src if target in (None, '') else P.preset_program(target)
+        permit_preset(program)
+        return self.write_preset(program, _backup_parts(backup_file, src))
+
+    def verify_preset(self, backup_file: str | os.PathLike, source: int | str,
+                      target: int | str | None = None) -> dict[str, Any]:
+        """Compare a stored slot with one backup entry without selecting or writing a preset."""
+        src = P.preset_program(source)
+        program = src if target in (None, '') else P.preset_program(target)
+        parts = _backup_parts(backup_file, src)
+        self.ensure()
+        differences = self._mismatched_parts(program, parts)
+        return {'source': P.preset_name(src), 'preset': P.preset_name(program),
+                'verified': not differences, 'mismatched_parts': differences}
+
+    def _mismatched_parts(self, program: int, parts: list[list[int]]) -> list[int]:
+        actual = self.read_preset(P.CMD_PRESET, program)
+        P.validate_preset(actual, P.CMD_PRESET, program)
+        return [i for i in range(P.PARTS) if actual[i][7:] != parts[i][7:]]
+
+    def _write_acked(self, data: list[int], matches: Callable[[list[int]], bool]) -> bool:
+        if self.transport:
+            # Drain stale replies. A timed-out persistent write must not be retried.
+            try:
+                reply = self.transport.query(data, matches, retries=0)
+            except TimeoutError:
+                return False
+            return matches(reply)
         t0 = time.time()
-        self.sysex(P.commit_request(program))
-        committed = self.wait_for(t0, lambda r: P.is_reply(r, P.CMD_COMMIT, P.OP_ACK)) is not None
-        if not committed:
+        self.sysex(data)
+        return self.wait_for(t0, matches) is not None
+
+    def write_preset(self, program: int, parts: list[list[int]]) -> dict[str, Any]:
+        """Back up one destination and write a consistent snapshot of all three parts."""
+        permit_preset(program)
+        P.validate_preset(parts)
+        parts = [d.copy() for d in parts]
+        with self.lock:
+            label = P.preset_name(program)
+            backup_path = new_backup(f'preset_{label}')
+            self.backup_presets(backup_path, program, program)
+            try:
+                self._commit_preset(program, parts)
+            except Exception as exc:
+                raise RuntimeError(f'{exc}. Check {label} before retrying. Original backup: {backup_path}') from exc
+            return {"preset": label, "backup": str(backup_path), "parts_acked": [True] * P.PARTS,
+                    "committed": True, "verified": True, "name": P.get_name(parts[0])}
+
+    def _commit_preset(self, program: int, parts: list[list[int]]) -> None:
+        for part, d in enumerate(parts):
+            if not self._write_acked(P.as_write(d, program),
+                                     lambda r, p=part: P.is_reply(r, P.CMD_PRESET, P.OP_ACK, program, p)):
+                raise RuntimeError(f'Write part {part} not acknowledged; stopped before commit')
+        if not self._write_acked(P.commit_request(program), lambda r: P.is_reply(r, P.CMD_COMMIT, P.OP_ACK)):
             raise RuntimeError('Commit not acknowledged; persistence unknown')
-        all_back = self.read_preset(P.CMD_PRESET, program)
-        back = all_back[0]
-        verified = all(a[7:] == b[7:] for a,b in zip(all_back, parts))
-        if not verified:
-            raise RuntimeError('Saved preset readback differs; persistence not verified')
-        return {"preset": P.preset_name(program), "backup": str(backup_path), "parts_acked": acks, "committed": committed,
-                "verified": verified, "name": P.get_name(back) if back else None}
+        differences = self._mismatched_parts(program, parts)
+        if differences:
+            raise RuntimeError(f'Saved preset readback differs in part {differences[0]}; persistence not verified')
 
     def sync_from_device(self) -> None:
         """Read the edit buffer and refresh `live` (block models and knob values)."""
@@ -306,13 +398,19 @@ class MG30:
 
     def resolve_model(self, key: str, model: int | str) -> int:
         names = self.models(key)
-        lut = {_norm(n): i for n, i in names.items()}
-        if _norm(model) in lut:                      # names first ("1960" is an IR model name)
-            return lut[_norm(model)]
-        if str(model).strip().isdigit():
-            n = int(model)
-            if n in names.values():
-                return n
+        if type(model) is int:
+            if model in names.values():
+                return model
+        elif isinstance(model, str):
+            # "1960" is a cabinet name. Numeric IDs must match a mapped value.
+            token = model.strip()
+            lut = {_norm(n): i for n, i in names.items()}
+            if token in names:
+                return names[token]
+            if token.isdecimal() and int(token) in names.values():
+                return int(token)
+            if not _norm(token).isdecimal() and _norm(token) in lut:
+                return lut[_norm(token)]
         raise ValueError(f"unknown model '{model}' for {key}. Models: {', '.join(names)}")
 
     def labels_for(self, key: str, model_number: int | None = None) -> list[str]:
@@ -346,7 +444,10 @@ class MG30:
         self.ensure()
         key, b = self.block(block)
         n = self.resolve_model(key, model)
-        self.cc(b["switch_cc"], n + (0 if on else P.BYPASS_FLAG))
+        if key == 'ir' and n == 20 and on:
+            self.select_custom_ir(self.refresh_position())
+        else:
+            self.cc(b["switch_cc"], n + (0 if on else P.BYPASS_FLAG))
         return f"{key}: {self.model_name(key, n)} (#{n}) {'ON' if on else 'OFF'}"
 
     def set_block(self, block: str, on: bool) -> str:
@@ -361,7 +462,10 @@ class MG30:
         if cur is None:
             raise RuntimeError(f"current model of {key} is unknown; use set_model instead")
         n = cur & P.MODEL_MASK
-        self.cc(b["switch_cc"], n + (0 if on else P.BYPASS_FLAG))
+        if key == 'ir' and n == 20 and on:
+            self.select_custom_ir(self.refresh_position())
+        else:
+            self.cc(b["switch_cc"], n + (0 if on else P.BYPASS_FLAG))
         return f"{key}: {self.model_name(key, n)} {'ON' if on else 'OFF'}"
 
     def set_knob(self, block: str, knob: int | str, value: float) -> str:
@@ -371,9 +475,13 @@ class MG30:
         key, idx, cc, label = self.knob_cc(block, knob)
         if self.transport and label in SELECTOR_LABELS:
             raise ValueError(f'Selector {key}.{label} range not yet qualified for GEN2; write disabled')
-        v = int(round(float(value)))
-        if not 0 <= v <= 100:
-            raise ValueError(f"knob values are 0..100, got {value}")
+        if self.transport:
+            model = self.live[self.map['blocks'][key]['switch_cc']] & P.MODEL_MASK
+            if (model not in self.models(key).values() or idx > len(self.labels_for(key))
+                    or label in ('', '-')):
+                raise ValueError(f'Unmapped control: {key}.{knob}')
+        from .patches import knob_value
+        v = knob_value(value)
         self.cc(cc, v)
         return f"{key}.{label} = {v} (CC{cc})"
 
@@ -384,12 +492,11 @@ class MG30:
         """Set serial order in all three stored parts using qualified preset writes.
 
         This does not alter routing flags; parallel topology is not exposed.
-        The existing persistent scratch guard applies before reads or writes.
+        The persistent write policy applies before reads or writes.
         """
         program = P.preset_program(preset)
         if not isinstance(order, list) or len(order) != len(P.CHAIN_NAMES) or set(order) != set(P.CHAIN_NAMES):
             raise ValueError('Chain must contain each of the twelve block names exactly once')
-        from .write_policy import permit_preset
         permit_preset(program)
         self.ensure()
         edits = {slot: P.CHAIN_NAMES.index(name) for slot, name in zip(P.CHAIN_SLOTS, order)}
@@ -397,61 +504,41 @@ class MG30:
         result = self.write_preset(program, parts)
         return {**result, 'chain': order, 'parts_updated': [0, 1, 2], 'parallel_routing': 'unqualified'}
 
-    def select_custom_ir(self, slot: int) -> dict[str, Any]:
-        """Select the current preset's custom IR, without saving the preset.
-
-        QuickTone uses current-program index for per-preset IR import. Arbitrary
-        cross-slot assignment and the separate collection bank are unqualified.
-        """
+    def paired_ir_metadata(self, slot: int) -> dict[str, Any]:
+        """Validate firmware, current position, catalogue mapping and occupancy."""
         from .ir import IRReader, validate_slot
         validate_slot(slot)
-        self.ensure()
+        self.ensure_gen2()
         self.refresh_position()
         if self.current_program != slot:
             raise ValueError('Custom IR slot must match current preset; select its preset first')
         metadata = IRReader(self.transport).metadata(slot)
         if metadata['status'] != 1:
             raise ValueError('Custom IR slot is empty or has unknown status')
-        self.set_model('ir', 'Third-party')
+        if self.resolve_model('ir', 'Third-party') != 20:
+            raise ValueError('Device map does not match the qualified custom IR model')
+        if self.refresh_position() != slot:
+            raise RuntimeError('Preset changed while checking the custom IR slot')
+        return metadata
+
+    def select_custom_ir(self, slot: int) -> dict[str, Any]:
+        """Enable the current preset's paired IR without resetting an active cabinet."""
+        metadata = self.paired_ir_metadata(slot)
+        self.sync_from_device()
+        if self.current_program != slot:
+            raise RuntimeError('Preset changed while checking the custom IR slot')
+        switch = self.map['blocks']['ir']['switch_cc']
+        if self.live.get(switch) != 20:
+            self.cc(switch, 20)
+        if self.current_program != slot or self.live.get(switch) != 20:
+            raise RuntimeError('Custom IR selection readback mismatch for the current preset')
         return {'preset': P.preset_name(slot), 'ir_slot': slot, 'name': metadata['name'],
                 'model': 20, 'verified': True, 'saved': False}
 
     def apply_patch(self, patch: dict[str, Any]) -> list[str]:
         """Validate the entire patch before sending any changes."""
-        self.ensure()
-        self.sync_from_device()
-        if not isinstance(patch, dict) or set(patch) - {'blocks'}:
-            raise ValueError('Patch must contain only a blocks object')
-        blocks = patch.get('blocks', {})
-        if not isinstance(blocks, dict):
-            raise ValueError('blocks must be an object')
-        staged = MG30(self.map)
-        staged.live = dict(self.live)
-        actions = []
-        for block, spec in blocks.items():
-            key, b = self.block(block)
-            if not isinstance(spec, dict) or set(spec) - {'model', 'on', 'knobs'}:
-                raise ValueError(f'Unsupported patch fields for {block}')
-            if 'on' in spec and not isinstance(spec['on'], bool):
-                raise ValueError('on must be a boolean')
-            if 'model' in spec:
-                model = self.resolve_model(key, spec['model'])
-                staged.live[b['switch_cc']] = model
-                actions.append(('set_model', (key, model, spec.get('on', True))))
-            elif 'on' in spec:
-                actions.append(('set_block', (key, spec['on'])))
-            knobs = spec.get('knobs', {})
-            if not isinstance(knobs, dict):
-                raise ValueError('knobs must be an object')
-            for knob, value in knobs.items():
-                _, _, _, label = staged.knob_cc(key, knob)
-                if self.transport and label in SELECTOR_LABELS:
-                    raise ValueError(f'Selector {key}.{label} write not qualified')
-                v = int(round(float(value)))
-                if not 0 <= v <= 100:
-                    raise ValueError('knob value must be 0..100')
-                actions.append(('set_knob', (key, knob, v)))
-        return [getattr(self, method)(*args) for method, args in actions]
+        from .patches import apply_patch
+        return apply_patch(self, patch)
 
     def decode(self, part_data: list[int]) -> dict[str, Any]:
         blocks: dict[str, Any] = {}

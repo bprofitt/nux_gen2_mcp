@@ -62,8 +62,9 @@ timer was removed after a live shutdown race; operations refresh in foreground.
 
 Embedded QuickTone UI resources contain new effects and parameter metadata,
 but duplicate display numbering requires dispatch-table validation before
-mapping new wire IDs. Asset transfer remains separate, unqualified work.
-The product page documents 1024-sample IR processing, 128 per-preset user IRs
-and ten NAM slots; those facts do not specify a complete transfer protocol.
+mapping new wire IDs. [Phase 2 results](HARDWARE-TESTS.md) cover per-preset
+IR enumeration, backup, transfer and model 20 selection on v6.0.5. The native
+transfer contains 2048 samples. The product page's 1024-sample specification
+does not establish which of the transferred samples the DSP uses.
 QuickTone contains NAM WaveNet/SlimmableContainer/lite-family parser diagnostics
 and binary .namb handling, so arbitrary .nam byte uploads must not be assumed.

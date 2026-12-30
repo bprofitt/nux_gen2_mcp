@@ -1,91 +1,82 @@
 # NUX GEN2 MCP and native Linux controller
 
-Native Python CLI and MCP server for the **original NUX MG-30 running GEN2
-firmware v6.0.5**. Based on [voronkovd/nux-mg30-mcp](https://github.com/voronkovd/nux-mg30-mcp),
-preserving its MIT license and history through `f232231`.
+Use the original NUX MG-30 on GEN2 firmware v6.0.5 from a Linux terminal or
+through an MCP host. Browse models and cabinet impulse responses (IRs), check
+tone recipes offline, audition edits over USB MIDI, and save one preset at a
+time with an automatic backup and full readback.
 
-Distribution **nux-gen2-mcp 0.2.0**; install from source. Nothing is published
-to PyPI or the MCP registry. The original Python import and command aliases
-remain available for compatibility.
+Version **0.3.0** is a source development build. The new workflows have
+offline tests. The [hardware record](docs/HARDWARE-TESTS.md) separates earlier
+pedal results from checks still needed for this version.
 
-## Install and run
+## Get started
 
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -e '.[dev]'
-.venv/bin/mg30 ports
-.venv/bin/mg30 connect
-.venv/bin/mg30 state
-.venv/bin/mg30 preset current --export current.json
-.venv/bin/mg30 list --first 0 --last 7
-.venv/bin/mg30 select 32D
-.venv/bin/mg30 knob amp gain 35
-MG30_SCRATCH_PRESET=32D .venv/bin/mg30 save 32D --name 'My Tone'
+.venv/bin/mg30 doctor
+.venv/bin/mg30 models amp --query clean
+.venv/bin/mg30 patch-preview examples/patches/cob_rhythm.json
 ```
 
-Connect the pedal through USB MIDI. ALSA ports are discovered dynamically.
-No Windows, Wine or VM is needed. If python-rtmidi must build from source on
-Debian/Ubuntu, install the ALSA development headers and a C++ build toolchain.
+Use Python 3.10 or later. A source build of python-rtmidi on Debian or Ubuntu
+needs a C++ compiler, pkg-config, ALSA and Python development headers.
+Plug in the pedal and run `mg30 ports`, `mg30 connect` and `mg30 state` from
+the activated virtual environment. Connection checks the MG-30 identity,
+firmware, editor negotiation, position and decoded state.
 
-Run the MCP stdio server with `.venv/bin/nux-gen2-mcp`, or configure an MCP host
-to run the absolute `.venv/bin/python` path with arguments
-`["-m", "nux_mg30_mcp.server"]`. Optional environment variables:
+For MCP, run the absolute path to `.venv/bin/nux-gen2-mcp` over stdio.
+The command `nux-mg30-mcp` and Python import `nux_mg30_mcp` still work.
+After upgrading, restart the host's server process once. Call `controller_info`
+to confirm its version, Python interpreter, write policy and IR library.
 
-| Variable | Purpose |
+## Choose a workflow
+
+| Goal | CLI | MCP |
+|---|---|---|
+| Inspect models and a tone recipe offline | `models`, `patch-preview` | `list_models`, `preview_patch` |
+| Edit the current sound | `select`, `model`, `block`, `knob`, `patch` | `select_preset`, `set_model`, `set_block`, `set_knob`, `apply_patch` |
+| Keep or move one preset | `preset --export`, `import`, `save` | `export_preset`, `import_preset`, `save_preset` |
+| Protect and recover presets | `backup`, `verify`, `restore` | `backup_presets`, `verify_preset`, `restore_preset` |
+| Find and compare cabinets | `ir-discover`, `ir-prepare`, `ir-response`, `ir-match` | `discover_irs`, `prepare_ir`, `ir_response`, `find_matching_ir` |
+| Back up or change a cabinet | `ir-backup`, `ir-upload`, `ir-verify`, `ir-restore` | `backup_ir`, `upload_ir`, `verify_ir`, `restore_ir` |
+| Save with a paired cabinet | `save --ir-slot` | `save_preset_with_ir` |
+| Inspect or convert a NAM locally | `inspect-asset`, `nam-convert` | `inspect_asset`, `convert_nam` |
+
+**Writes are single-destination.** Normal mode accepts explicit slots without
+changing environment variables. Preset writes replace the named destination.
+Changing an occupied IR also requires `--replace` or `replace=true`.
+A backup is written before each change. Keep the path returned by the tool.
+A preset backup contains its three parts. Back up the paired custom IR separately.
+
+Read the [user guide](docs/USER-GUIDE.md) for examples and the
+[asset guide](docs/ASSETS.md) for IR matching, recovery and NAM conversion.
+See [development status](docs/DEVELOPMENT-STATUS.md) for open hardware work.
+
+| Environment variable | Purpose |
 |---|---|
-| `MG30_PORT` | Port-name substring when discovery is ambiguous |
-| `MG30_DATA_DIR` | Backup and patch directory |
-| `MG30_CAPTURE_DIR` | Private timestamped MIDI captures |
-| `MG30_IR_LIBRARY` | Recursive IR source directory (default `/home/barton/NUX-MG30/IRs`) |
-| `MG30_WRITE_MODE` | `normal` (default) or `scratch` for qualification restrictions |
-| `MG30_SCRATCH_SLOTS` | Comma-separated preset/paired IR allow-list in scratch mode |
-| `MG30_SCRATCH_PRESET`, `MG30_SCRATCH_IR` | Legacy scratch-mode destinations |
+| `MG30_PORT` | Port-name substring for ambiguous discovery |
+| `MG30_DATA_DIR` | Private backups and patches, default `~/.nux-mg30-mcp` |
+| `MG30_CAPTURE_DIR` | Optional private MIDI captures |
+| `MG30_IR_LIBRARY` | WAV source directory, default `/home/barton/NUX-MG30/IRs` |
+| `MG30_WRITE_MODE` | `normal` by default, or `scratch` for qualification |
+| `MG30_SCRATCH_SLOTS` | Paired preset and IR allow-list in scratch mode, e.g. `32C,32D` |
+| `MG30_SCRATCH_PRESET`, `MG30_SCRATCH_IR` | Separate legacy fallbacks when the paired list is unset |
+| `MG30_NAM2NAMB` | Trusted local executable for A2-Lite conversion |
 
-Normal writes specify a single target through the MCP tool argument. Preset
-writes save the previous three parts to a unique file in `MG30_DATA_DIR/backups`
-before writing and read back all three afterward. IR uploads back up the target,
-then compare complete raw data and metadata. `restore_preset` and `restore_ir`
-accept saved backups. `discover_irs`, `inspect_ir_candidate`, and
-`find_matching_ir` help choose and reuse an IR. The caller must authorize
-replacement of an occupied slot; MCP application approval prompts are separate
-from this controller policy.
+## Limits and testing
 
-## Qualified functionality
+The default model catalogue comes from V5. Unqualified selector writes, scene
+switching, parallel routing, IR collection-bank access, empty-slot clearing and
+NAM loading remain disabled. The SVG response is computed from the 2048 audio
+samples. QuickTone's auxiliary graph encoding remains unknown. V5.0.2 is a
+codec target. GEN2 asset operations require the original MG-30 on v6.0.5.
 
-- Identity, firmware identification, editor-version negotiation and decoded state
-  are required for a successful connection. Port-open success alone is insufficient.
-- Current and stored preset reads; enumeration; full backups; individual raw/JSON
-  export/import; naming; known-model, block and ordinary knob edits.
-- Patch validation before edits; readback after changes; save/rename/restore with
-  all three payloads verified. Persistent writes require an explicit scratch slot.
-- Bounded transactions, explicit errors, timestamped JSONL and binary SysEx logging.
-- IR slot enumeration, backups, native WAV preparation, guarded uploads with
-  complete readback, and per-preset custom-IR selection.
-- NAM slot enumeration and read-only JSON/NAMB metadata inspection.
-  See [asset workflow and qualification limits](docs/ASSETS.md).
+Run `.venv/bin/python -m pytest -q`. Set `MG30_NAM2NAMB` for the optional
+real converter integration tests. Keep presets, captures and paid assets
+outside this repository. There is no PyPI or MCP registry release.
 
-Live hardware acceptance on v6.0.5 covered all 14 requested core MCP operations.
-A scratch save survived preset switching and a physical power cycle with identical
-payloads. The compatibility warning was resolved by recovering QuickTone's editor
-negotiation from static analysis. See [GEN2 protocol notes](docs/GEN2.md).
-
-Use `mg30 save-chain 32D` followed by all twelve block names to save a serial
-order in all three parts. The original unknown routing flags are preserved.
-
-## Current limits
-
-The model catalogue is inherited from V5. GEN2 additions and selector ranges are
-not fully qualified. Selector writes and scene switching are disabled; the
-reference scene command failed live readback. Serial chain-order saves are supported in the designated scratch preset; parallel
-routing remains unqualified.
-IR response-graph rendering remains a placeholder. NAM conversion/upload remain
-unimplemented; inspection does not mean a model is device-compatible. V4 and unknown firmware are rejected.
-V5.0.2 is retained as a codec target but was not hardware-tested in this work.
-
-Run `.venv/bin/python -m pytest -q` for offline tests. Distributed preset fixtures
-are synthetic; private hardware captures, presets, IRs, NAM files and proprietary
-QuickTone packages are not included. Do not treat simulated tests as hardware proof.
-
-This project is unofficial and is not affiliated with NUX or Cherub Technology.
-[Original upstream documentation](docs/UPSTREAM-README.md) describes the V5 base;
-its broader write/selector claims do not override the restrictions above.
+Based on [voronkovd/nux-mg30-mcp](https://github.com/voronkovd/nux-mg30-mcp)
+through `f232231`. The MIT license and history are retained. The
+[upstream README](docs/UPSTREAM-README.md) documents the V5 base.
+This project is unofficial and has no affiliation with NUX or Cherub Technology.

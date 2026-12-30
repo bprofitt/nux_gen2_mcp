@@ -54,3 +54,10 @@ No speculative termination command is sent.
 The warning does not prevent the tested reads. Its effect on writes without
 negotiation was not tested; all persistent write tests used negotiation.
 Do not characterize it as cosmetic for every operation.
+
+## Transport regression checks
+
+The 0.3.0 host retains this negotiation sequence. It bounds pending-message
+draining and keeps foreground monitoring separate from active transactions.
+Offline replay verifies stale-reply rejection, timeouts and decode failure.
+A real-device reconnection check for this build is still pending.

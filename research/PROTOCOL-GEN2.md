@@ -47,3 +47,16 @@ dispatch tables, validate ranges, scene selection and chain-edit commands.
 
 Portable fixtures in the nested repository replace private preset names.
 Original captures and backups remain private and excluded from root Git.
+
+## Host checks added in 0.3.0
+
+The controller matches the requested program and part even for 0C data.
+It rejects mixed-source snapshots. Every stored write uses a bounded query
+without automatic retries, followed by a comparison of all three payloads.
+The accepted ACK length of 13 data bytes is based on the synthetic fixtures.
+Confirm that length and the 0C program echo against physical captures.
+Commit ACK payload fields beyond the command and operation remain uninterpreted.
+
+An already active model 20 is kept when saving a paired IR, avoiding a switch
+that might reset cabinet level and filters. The check uses the existing
+current-buffer read path and makes no additional scene-equivalence claim.

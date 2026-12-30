@@ -15,14 +15,16 @@ PRESET_COUNT = 128
 
 def preset_name(program: int) -> str:
     """Program Change number (0..127) -> label shown on the device ('01A'..'32D')."""
-    if not 0 <= program < PRESET_COUNT:
+    if type(program) is not int or not 0 <= program < PRESET_COUNT:
         raise ValueError(f"program must be 0..127, got {program}")
     return f"{program // 4 + 1:02d}{'ABCD'[program % 4]}"
 
 
 def preset_program(preset: int | str) -> int:
     """'07A' / '7a' / '07-A' / 24 -> Program Change number."""
-    if isinstance(preset, int) or str(preset).strip().isdigit():
+    if type(preset) not in (str, int):
+        raise ValueError("preset must be a label or an integer program number")
+    if isinstance(preset, int) or preset.strip().isdigit():
         prog = int(preset)
         if not 0 <= prog < PRESET_COUNT:
             raise ValueError(f"program must be 0..127, got {prog}")
@@ -62,7 +64,7 @@ def read_request(cmd: int, program: int, part: int) -> list[int]:
     if cmd not in (CMD_CURRENT, CMD_PRESET):
         raise ValueError('unsupported preset read command')
     preset_name(program)
-    if part not in range(PARTS):
+    if type(part) is not int or part not in range(PARTS):
         raise ValueError('part must be 0..2')
     return HEADER + [cmd, OP_READ, program, part, 0, 0, 0, 0, 0, 0]
 
@@ -78,15 +80,32 @@ def decode_identity(data: list[int]) -> dict[str, str]:
 
 
 def validate_part(data: list[int]) -> None:
-    if (len(data) != PART_LEN or data[:3] != HEADER or
+    if (not isinstance(data, list) or len(data) != PART_LEN or
+            any(type(b) is not int or not 0 <= b < 128 for b in data) or
+            data[:3] != HEADER or
             data[3] not in (CMD_CURRENT, CMD_PRESET) or data[4] != OP_DATA or
-            not 0 <= data[5] < PRESET_COUNT or data[6] not in range(PARTS) or
-            any(not 0 <= b < 128 for b in data)):
+            not 0 <= data[5] < PRESET_COUNT or data[6] not in range(PARTS)):
         raise ValueError('unsupported or malformed preset part (expected 220 data bytes)')
     if sorted(get_slot(data, k) for k in CHAIN_SLOTS) != list(range(12)):
         raise ValueError('invalid signal-chain permutation')
     name = get_name(data)
     validate_name(name)
+
+
+def validate_preset(parts: list[list[int]], cmd: int | None = None, program: int | None = None) -> None:
+    """Require one complete, ordered preset from one source, even when copying slots."""
+    if not isinstance(parts, list) or len(parts) != PARTS:
+        raise ValueError('Exactly three preset parts required')
+    for i, data in enumerate(parts):
+        validate_part(data)
+        if data[6] != i:
+            raise ValueError('Preset parts must be ordered 0,1,2')
+        if cmd is None:
+            cmd = data[3]
+        if program is None:
+            program = data[5]
+        if data[3] != cmd or data[5] != program:
+            raise ValueError(f'Preset part {i} does not match the expected source or program')
 
 
 def commit_request(program: int) -> list[int]:
@@ -96,11 +115,11 @@ def commit_request(program: int) -> list[int]:
 def is_reply(data: list[int], cmd: int, op: int, program: int | None = None, part: int | None = None) -> bool:
     if len(data) < 7 or data[:3] != HEADER or data[3] != cmd or data[4] != op:
         return False
+    if op == OP_ACK and (len(data) != 13 or any(type(b) is not int or not 0 <= b < 128 for b in data)):
+        return False
     if program is not None and data[5] != program:
         return False
-    if part is not None and data[6] != part:
-        return False
-    return True
+    return part is None or data[6] == part
 
 
 def as_write(part_data: list[int], program: int) -> list[int]:
@@ -160,7 +179,7 @@ def set_slots(part_data: list[int], values: dict[int, int]) -> list[int]:
     """Return a copy of part_data with the given slots replaced; all other bits are preserved."""
     b = list(_bits(part_data))
     for k, v in values.items():
-        if not isinstance(k, int) or k < 0 or not isinstance(v, int) or not 0 <= v < 128:
+        if type(k) is not int or k < 0 or type(v) is not int or not 0 <= v < 128:
             raise ValueError('slot indices must be nonnegative and values must be seven-bit integers')
         p = slot_pos(k)
         if p + 7 > len(b):
@@ -171,7 +190,8 @@ def set_slots(part_data: list[int], values: dict[int, int]) -> list[int]:
 
 
 def validate_name(name: str) -> None:
-    if not name or len(name) > NAME_MAX or not all(32 <= ord(c) < 127 for c in name):
+    if (not isinstance(name, str) or not name.strip() or len(name) > NAME_MAX
+            or not all(32 <= ord(c) < 127 for c in name)):
         raise ValueError(f"preset name must be 1..{NAME_MAX} printable ASCII characters")
 
 

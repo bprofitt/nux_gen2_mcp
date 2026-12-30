@@ -45,10 +45,35 @@ compatibility. Additional catalogue, scene, IR and NAM tests remain necessary.
 | NAM slot discovery | All10 metadata responses validated | diagnostics/phase2-nam-list |
 
 First MCP IR test stopped before upload due to a test-helper argument collision;
-fixed and reran successfully. Audio audition remains a separate acceptance step.
+fixed and reran successfully. The listening result was recorded separately.
 
+| Test | Result | Private evidence |
+|---|---|---|
 | Purchased IR power cycle + listening | Exact bytes preserved; user reports normal cabinet-filtered sound | diagnostics/phase2-purchased-powercycle |
 | Serial chain order | Swap delay/reverb; all parts + reload verified; original restored | diagnostics/phase2-chain |
 | Physical CTRL press | No scene change; emitted 7E/02 button notifications, no CC79 | diagnostics/phase2-physical-scene |
 
 Offline NAM conversion: synthetic fixture and MIT-licensed public A2 example passed the real Linux upstream converter and independent validation. 53 regression tests pass with MG30_NAM2NAMB set; default suite skips the optional converter integration. No NAM writes were performed.
+
+## 0.3.0 checks still required on the original v6.0.5 unit
+
+The 2026-12-30 tests used a real MCP client and converter with synthetic MIDI.
+Earlier physical results above belong to previous builds. Do not mark the
+following checks passed until they have been observed on the pedal.
+
+1. Run `controller_info` in the MCP host and confirm the intended version,
+   active restrictions, interpreter and library. Connect and check the warning,
+   identity and decoded state. Confirm 0C responses echo the selected program.
+2. Export the edit buffer. Take separate preset and IR backups of an authorized
+   scratch pair outside this repository. Compare both without writing.
+3. Check captured acknowledgements against the synthetic 13-byte envelopes,
+   excluding F0 and F7. Confirm the actual lengths and address fields before
+   relying on the stricter checks. Do not infer the meaning of unknown fields.
+4. On that pair only, test an approved replacement and an identical repeat.
+   Verify name, all three preset payloads, IR audio and graph. Change a cabinet
+   control, save with the paired IR already enabled and check its value.
+5. Reselect the preset and verify again. After a physical power cycle repeat
+   the comparisons and audition. Restore the original occupied IR and preset
+   separately and compare again. There is no qualified empty-slot clear.
+6. If anything fails, stop and retain the stage and backup paths. Do not
+   deliberately interrupt a physical write to reproduce a synthetic fault.

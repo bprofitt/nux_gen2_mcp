@@ -16,6 +16,7 @@ import os
 import re
 import sys
 import time
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -24,8 +25,12 @@ try:
 except ModuleNotFoundError:  # mcp 2.x renamed FastMCP
     from mcp.server.mcpserver import MCPServer as FastMCP  # type: ignore
 
+from pydantic import StrictBool, StrictInt
+
+from . import ir_library, patches, workflows
 from . import protocol as P
-from .device import MG30, data_dir
+from .device import MG30
+from .storage import data_dir, new_backup, write_json
 
 # stdout carries the MCP protocol, so logs go to stderr only.
 logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
@@ -44,7 +49,7 @@ def tool(debug: bool = False):
             try:
                 with dev.lock:
                     return f(*a, **kw)
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 log.exception("tool %s failed", f.__name__)
                 raise RuntimeError(str(e)) from e
         if debug and not DEBUG:
@@ -54,7 +59,7 @@ def tool(debug: bool = False):
 
 
 def _dump(obj: Any) -> str:
-    return json.dumps(obj, ensure_ascii=False, indent=1)
+    return json.dumps(obj, ensure_ascii=False, indent=1, allow_nan=False)
 
 
 def _safe_filename(s: str) -> str:
@@ -63,62 +68,58 @@ def _safe_filename(s: str) -> str:
 
 def _subdir(name: str) -> Path:
     d = data_dir() / name
-    d.mkdir(exist_ok=True)
+    d.mkdir(mode=0o700, exist_ok=True)
     return d
 
 
 @tool()
-def discover_irs(query: str = '') -> str:
+def controller_info() -> str:
+    """Show this running server's version, interpreter, write policy, IR folder and converter availability.
+    This performs no MIDI or file writes. Use connect separately to check the pedal."""
+    return _dump(workflows.controller_info())
+
+
+@tool()
+def discover_irs(query: str = '', limit: int | None = None) -> str:
     """Find WAV cabinet IRs recursively in MG30_IR_LIBRARY (default /home/barton/NUX-MG30/IRs).
     Query words rank matching paths; inspect_ir_candidate validates a selected file."""
-    from .ir_library import discover
-    return _dump(discover(query))
+    return _dump(ir_library.discover(query, limit))
 
 
 @tool()
 def inspect_ir_candidate(source: str) -> str:
     """Inspect an IR WAV within the configured local library without altering it."""
-    from .ir_library import inspect
-    return _dump(inspect(source))
+    return _dump(ir_library.inspect(source))
 
 
 @tool()
-def find_matching_ir(prepared_file: str, first: int = 0, last: int = 127) -> str:
-    """Compare a prepared IR with occupied device slots; reuse an exact match if found.
-    Returns slot metadata and empty slots. Reads full payload only for same-name candidates."""
-    from .ir import IRReader, validate_slot
-    from .ir_conversion import load_prepared
-    import hashlib
-    validate_slot(first); validate_slot(last)
-    if first > last:
-        raise ValueError('first must be <= last')
-    main, graph = load_prepared(prepared_file)
-    wanted = hashlib.sha256(main + graph).hexdigest()
-    dev.ensure()
-    reader = IRReader(dev.transport)
-    empty, matches, occupied = [], [], []
-    for slot in range(first, last + 1):
-        meta = reader.metadata(slot)
-        if not meta['status']:
-            empty.append(slot)
-        else:
-            occupied.append(meta)
-            if reader.backup(slot)['sha256'] == wanted:
-                matches.append(slot)
-    return _dump({'matches': matches, 'empty': empty, 'occupied': occupied})
+def find_matching_ir(prepared_file: str, first: int = 0, last: int = 127,
+                     preset: StrictInt | str | None = None) -> str:
+    """Compare audio and graph bytes regardless of display name, without writing.
+    Pass preset to check just its paired slot and see the next action. An empty
+    IR slot does not imply an empty preset. Other slots cannot be linked directly."""
+    return _dump(ir_library.find_matching(dev, prepared_file, first, last, preset))
+
+
+@tool()
+def ir_response(source: str, output: str = '', points: int = 120) -> str:
+    """Analyze the 48 kHz IR locally from WAV, prepared JSON or occupied backup.
+    Optionally save a new SVG graph. No MIDI. This is the native 2048-tap response."""
+    from .ir_response import analyze_ir
+    return _dump(analyze_ir(source, output, points))
 
 
 # ---------------------------------------------------------------- connection
 @tool()
-def save_signal_chain(preset: str, order: list[str]) -> str:
-    """Save all twelve block positions in every part of the guarded scratch preset.
+def save_signal_chain(preset: StrictInt | str, order: list[str]) -> str:
+    """Save all twelve block positions in every part of the specified preset.
     Use wah, comp, efx, amp, eq, ng, mod, dly, rvb, ir, sendreturn, vol once each.
     Does not configure parallel routing. Verifies all stored payloads."""
     return _dump(dev.save_signal_chain(preset, order))
 
 
 @tool()
-def select_custom_ir(slot: int) -> str:
+def select_custom_ir(slot: StrictInt) -> str:
     """Select the current preset's corresponding IR slot; readback, no preset save."""
     return _dump(dev.select_custom_ir(slot))
 
@@ -127,24 +128,24 @@ def select_custom_ir(slot: int) -> str:
 def list_nam_slots() -> str:
     """Read names/raw metadata of the ten NAM slots; no model writes."""
     from .nam import slot_info
-    dev.ensure()
+    dev.ensure_gen2()
     return _dump([slot_info(dev.transport, slot) for slot in range(10)])
 
 
 @tool()
 def list_ir_slots(first: int = 0, last: int = 127) -> str:
     """Enumerate IR names/status; inclusive zero-based slot bounds."""
-    from .ir import IRReader, validate_slot
-    validate_slot(first); validate_slot(last)
+    from .ir import validate_slot
+    validate_slot(first)
+    validate_slot(last)
     if first > last:
         raise ValueError('first must be <= last')
-    dev.ensure()
-    reader = IRReader(dev.transport)
+    reader = workflows.ir_reader(dev)
     return _dump([reader.metadata(s) for s in range(first, last+1)])
 
 
 @tool()
-def convert_nam(source: str, output: str, submodel: int = 0) -> str:
+def convert_nam(source: str, output: str, submodel: StrictInt = 0) -> str:
     """Convert A2-Lite locally using upstream nam2namb; validate CRC and weights.
     Requires MG30_NAM2NAMB or nam2namb on PATH. Never uploads a model.
     Output must not exist. Hardware model loading remains unqualified."""
@@ -153,70 +154,71 @@ def convert_nam(source: str, output: str, submodel: int = 0) -> str:
 
 
 @tool()
-def prepare_ir(source: str, output: str, normalization: str = 'spectral') -> str:
+def prepare_ir(source: str, output: str = '', normalization: str = 'spectral') -> str:
     """Prepare WAV locally; never alters original. Graph is a neutral placeholder.
-    Native resampling is not bit-identical to QuickTone. Output must not exist."""
-    from .ir_conversion import prepare_ir as prepare
-    return _dump(prepare(source, output, normalization))
+    Library sources default to a new JSON file in converted/. Returns its output path.
+    Native resampling can differ from QuickTone. Existing files are preserved."""
+    return _dump(ir_library.prepare(source, output, normalization))
 
 
 @tool()
-def upload_ir(slot: int, prepared_file: str, name: str, backup_file: str = '') -> str:
-    """Upload to an explicit slot, back up its previous contents and verify every byte.
-    Requires a previously prepared native IR and a new backup filename."""
-    from .ir import IRReader
-    from .ir_conversion import load_prepared
-    main_data, graph = load_prepared(prepared_file)
-    dev.ensure()
-    if not backup_file:
-        import uuid
-        backup_file = str(_subdir('backups') / f"ir_{slot}_{time.strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:8]}.json")
-    return _dump(IRReader(dev.transport).upload(slot, main_data, graph, name, backup_file))
+def upload_ir(slot: StrictInt, prepared_file: str, name: str, backup_file: str = '',
+              replace: StrictBool = False) -> str:
+    """Upload a prepared IR with automatic backup and complete readback.
+    Set replace=true only when authorized to replace this occupied slot.
+    Identical content and metadata are reused without a write."""
+    path = _backup_path(backup_file) if backup_file else None
+    return _dump(workflows.upload_ir(dev, slot, prepared_file, name, path, replace=replace))
+
+
+def _backup_path(filename: str) -> Path:
+    path = Path(filename).expanduser()
+    if path.is_absolute():
+        return path
+    if not filename or path.name != filename:
+        raise ValueError('Specify a backup filename or an absolute path')
+    return _subdir('backups') / path
 
 
 @tool()
-def restore_ir(slot: int, backup_file: str) -> str:
-    """Restore one raw IR backup to an explicit slot, retaining a backup of its current contents."""
-    from .ir import IRReader
-    import hashlib
-    path = Path(backup_file)
-    if not path.is_absolute():
-        path = _subdir('backups') / path
-    saved = json.loads(path.read_text(encoding='utf-8'))
-    if saved.get('format') != 'mg30-gen2-ir-raw-v1':
-        raise ValueError('Expected MG-30 raw IR backup')
-    if saved.get('metadata', {}).get('status') != 1:
-        raise ValueError('Empty/deleted IR metadata cannot be restored by the qualified upload protocol')
-    main = bytes.fromhex(saved['main_hex'])
-    graph = bytes.fromhex(saved['auxiliary_hex'])
-    if hashlib.sha256(main + graph).hexdigest() != saved['sha256']:
-        raise ValueError('IR backup checksum mismatch')
-    name = saved['metadata']['name']
-    dev.ensure()
-    return _dump(IRReader(dev.transport).upload(slot, main, graph, name,
-                 str(_subdir('backups') / f"ir_before_restore_{slot}_{time.time_ns()}.json")))
+def restore_ir(slot: StrictInt, backup_file: str, replace: StrictBool = False) -> str:
+    """Restore one occupied raw IR backup. Always back up the target before writing.
+    Set replace=true only for an authorized replacement of an occupied slot."""
+    return _dump(workflows.restore_ir(dev, slot, _backup_path(backup_file), replace=replace))
 
 
 @tool()
-def ir_slot_info(slot: int) -> str:
-    """Read IR metadata for a zero-based slot (0..127); does not write the device."""
-    from .ir import IRReader
-    dev.ensure()
-    return _dump(IRReader(dev.transport).metadata(slot))
+def verify_ir(slot: StrictInt, source: str) -> str:
+    """Read back one IR without writing. Compare audio, graph and exact backup
+    metadata. A prepared file checks occupancy because it has no device name."""
+    path = Path(source).expanduser()
+    if path.name == source:
+        candidate = _backup_path(source)
+        if candidate.is_file():
+            path = candidate
+    return _dump(workflows.ir_reader(dev).verify(slot, path))
 
 
 @tool()
-def backup_ir(slot: int) -> str:
-    """Read complete raw IR data for one slot. Returns JSON; upload remains disabled."""
-    from .ir import IRReader
-    dev.ensure()
-    return _dump(IRReader(dev.transport).backup(slot))
+def ir_slot_info(slot: StrictInt) -> str:
+    """Read IR metadata for a zero-based slot (0..127) without writing."""
+    return _dump(workflows.ir_reader(dev).metadata(slot))
+
+
+@tool()
+def backup_ir(slot: StrictInt, output: str = '') -> str:
+    """Read one full IR. Pass a new output filename to keep it private on disk
+    and return a summary. Omit output to return the raw JSON as before."""
+    reader = workflows.ir_reader(dev)
+    if output:
+        return _dump(reader.backup_to_file(slot, _backup_path(output)))
+    return _dump(reader.backup(slot))
 
 
 @tool()
 def inspect_asset(filename: str) -> str:
     """Inspect local WAV IR or JSON NAM metadata without changing the file or device.
-    Upload/format compatibility is not yet qualified; never reports upload readiness."""
+    Also inspects NAMB containers. No model uploads."""
     from .assets import inspect_asset as inspect
     return _dump(inspect(filename))
 
@@ -254,7 +256,7 @@ def device_state() -> str:
 
 # ------------------------------------------------------------- live editing
 @tool()
-def set_model(block: str, model: int | str, on: bool = True) -> str:
+def set_model(block: str, model: StrictInt | str, on: bool = True) -> str:
     """Select a model in a block by name (e.g. amp "Vivo", efx "T Scream", ir "V412") or number.
     Blocks: wah, comp, efx, amp, eq, ng, mod, dly, rvb, ir, sendreturn.
     Selecting a model resets that block's knobs to the model defaults."""
@@ -270,8 +272,22 @@ def set_block(block: str, on: bool) -> str:
 @tool()
 def set_knob(block: str, knob: int | str, value: float) -> str:
     """Set a knob of a block. knob: label for the current model (e.g. "gain", "middle", "1.2k")
-    or 1-based index in screen order. value: 0..100 (selectors such as SubD use small integers)."""
+    or 1-based index in screen order. value: 0..100. Selector writes are disabled."""
     return dev.set_knob(block, knob, value)
+
+
+@tool()
+def list_models(block: str = "", query: str = "") -> str:
+    """Find mapped models, ordinary knobs and disabled selectors offline by block and/or name."""
+    return _dump(patches.catalogue(dev, block, query))
+
+
+@tool()
+def preview_patch(patch: dict[str, Any], output: str = "") -> str:
+    """Check a tone recipe offline. Include models for blocks with knobs.
+    Show disabled selectors and a proposed editable patch. Optional output must be new.
+    Never applies changes. Review omissions before applying the proposal separately."""
+    return _dump(patches.preview_patch(dev, patch, output))
 
 
 @tool()
@@ -286,7 +302,7 @@ def apply_patch(patch: dict[str, Any]) -> str:
 
 # ---------------------------------------------------------------- presets
 @tool()
-def select_preset(preset: int | str) -> str:
+def select_preset(preset: StrictInt | str) -> str:
     """Switch preset, by device label ('07A', '12C') or Program Change number 0..127."""
     prog = P.preset_program(preset)
     dev.program(prog)
@@ -308,7 +324,7 @@ def list_presets(first: int = 0, last: int = 127) -> str:
         raise ValueError('first must be <= last')
     dev.ensure()
     rows = []
-    for prog in range(max(0, first), min(127, last) + 1):
+    for prog in range(first, last + 1):
         d = dev.read_part(P.CMD_PRESET, prog, 0)
         if d is None:
             rows.append(f"{P.preset_name(prog)}  (no reply)")
@@ -320,7 +336,7 @@ def list_presets(first: int = 0, last: int = 127) -> str:
 
 
 @tool()
-def preset_info(preset: int | str = "current") -> str:
+def preset_info(preset: StrictInt | str = "current") -> str:
     """Decode a preset: name, signal chain, models, on/off and knob values.
     preset: 'current' (edit buffer incl. unsaved edits) or a slot ('07A' / 0..127)."""
     dev.ensure()
@@ -333,67 +349,53 @@ def preset_info(preset: int | str = "current") -> str:
         d = dev.read_part(P.CMD_PRESET, prog, 0)
         label = P.preset_name(prog)
     if d is None:
-        return "ERROR: the device did not reply"
+        raise RuntimeError('The device did not reply')
     return _dump({"preset": label, **dev.decode(d)})
 
 
 @tool()
-def save_preset(preset: int | str, name: str = "") -> str:
+def save_preset(preset: StrictInt | str, name: str = "") -> str:
     """Save the CURRENT edit buffer (with all unsaved edits) into a slot, optionally renaming it.
     Replaces only the explicit destination; its old contents are backed up automatically.
     Caller must have authorization to replace that slot. All parts are read back."""
-    dev.ensure()
-    prog = P.preset_program(preset)
-    parts = dev.read_current()
-    if name:
-        slots = P.name_slots(name)
-        parts = [P.set_slots(d, slots) for d in parts]
-    return _dump(dev.write_preset(prog, parts))
+    return _dump(workflows.save_current(dev, preset, name))
 
 
 @tool()
-def save_preset_with_ir(preset: int | str, ir_slot: int, name: str = "") -> str:
-    """Associate an occupied paired IR slot with the CURRENT edit buffer and save it.
-    Destination must be the current program; IR slot must equal its zero-based
-    program number. Backs up the prior preset and verifies all saved parts."""
-    from .ir import IRReader, validate_slot
-    prog = P.preset_program(preset)
-    validate_slot(ir_slot)
-    if prog != ir_slot:
-        raise ValueError('Per-preset IR slot must equal destination program number')
-    dev.ensure()
-    dev.refresh_position()
-    if dev.current_program != prog:
-        raise ValueError('Select the destination preset before editing and saving')
-    if IRReader(dev.transport).metadata(ir_slot)['status'] != 1:
-        raise ValueError('Paired IR slot is not occupied; upload or reuse an IR first')
-    dev.select_custom_ir(ir_slot)
-    parts = dev.read_current()
-    if name:
-        slots = P.name_slots(name)
-        parts = [P.set_slots(d, slots) for d in parts]
-    return _dump(dev.write_preset(prog, parts))
+def save_preset_with_ir(preset: StrictInt | str, ir_slot: StrictInt, name: str = "") -> str:
+    """Associate an occupied paired IR with the current edit buffer and save it.
+    Select the destination preset first. Its program number must equal ir_slot.
+    Automatically backs up that single destination and verifies all saved parts."""
+    return _dump(workflows.save_current(dev, preset, name, ir_slot))
 
 
 @tool()
-def rename_preset(preset: int | str, name: str) -> str:
-    """Rename a stored preset (1..16 ASCII characters) without changing anything else.
-    Note: if it is the current preset, the edit buffer is reloaded and unsaved edits are lost."""
-    dev.ensure()
-    prog = P.preset_program(preset)
-    slots = P.name_slots(name)
-    parts = [P.set_slots(d, slots) for d in dev.read_preset(P.CMD_PRESET, prog)]
-    return _dump(dev.write_preset(prog, parts))
+def rename_preset(preset: StrictInt | str, name: str) -> str:
+    """Rename one stored preset. Commit may discard unsaved edit-buffer changes."""
+    return _dump(workflows.rename_preset(dev, preset, name))
 
 
 @tool()
-def backup_presets(label: str = "") -> str:
-    """Back up all 128 stored presets to a JSON file in the data directory."""
-    dev.ensure()
-    out = {P.preset_name(p): dev.read_preset(P.CMD_PRESET, p) for p in range(P.PRESET_COUNT)}
-    path = _subdir("backups") / f"presets_{_safe_filename(label) if label else time.strftime('%Y%m%d_%H%M%S')}.json"
-    path.write_text(json.dumps(out), encoding="utf-8")
-    return f"backed up {len(out)} presets to {path}"
+def export_preset(output: str, preset: StrictInt | str = "current") -> str:
+    """Write all three parts and decoded settings to a new file without changing the pedal."""
+    exported = dev.export_preset(preset, output)
+    return _dump({'output': str(Path(output).expanduser()), 'identity': exported['identity'],
+                  'name': exported['decoded'][0]['name']})
+
+
+@tool()
+def import_preset(filename: str, target: StrictInt | str) -> str:
+    """Replace one authorized destination using a matching-model, matching-firmware export.
+    Back up the target and verify every part. Use restore_preset for slot-keyed backups."""
+    return _dump(dev.import_preset(filename, target))
+
+
+@tool()
+def backup_presets(label: str = "", first: int = 0, last: int = 127) -> str:
+    """Back up stored presets, optionally limiting the inclusive range. Never replaces older backups."""
+    prefix = 'presets_' + _safe_filename(label) if label else 'presets'
+    result = dev.backup_presets(new_backup(prefix), first, last)
+    return f"backed up {result['presets']} presets to {result['backup']}"
 
 
 @tool()
@@ -404,28 +406,26 @@ def list_backups() -> str:
 
 
 @tool()
-def restore_preset(backup_file: str, source: str, target: str = "") -> str:
+def verify_preset(backup_file: str, source: StrictInt | str, target: StrictInt | str = "") -> str:
+    """Compare all stored parts against a slot-keyed backup without editing the pedal.
+    Returns the indices of different payloads. Target defaults to the source slot."""
+    return _dump(dev.verify_preset(_backup_path(backup_file), source, target))
+
+
+@tool()
+def restore_preset(backup_file: str, source: StrictInt | str, target: StrictInt | str = "") -> str:
     """Write one preset from a backup file back to the device.
     backup_file: file name from list_backups; source: slot in the backup ('07A');
     target: slot to write to (default: same as source). OVERWRITES the target slot."""
-    dev.ensure()
-    path = Path(backup_file)
-    if not path.is_absolute():
-        path = _subdir("backups") / backup_file
-    data = json.loads(path.read_text(encoding="utf-8"))
-    key = P.preset_name(P.preset_program(source))
-    if key not in data:
-        return f"ERROR: {key} not found in {path.name}"
-    prog = P.preset_program(target or source)
-    return _dump(dev.write_preset(prog, data[key]))
+    return _dump(dev.restore_preset(_backup_path(backup_file), source, target))
 
 
 # ------------------------------------------------------------ patch files
 @tool()
 def save_patch_file(name: str, patch: dict[str, Any]) -> str:
-    """Store a patch (apply_patch format) as a JSON file in the data directory."""
+    """Store a patch as a new JSON file in the data directory. Existing files are preserved."""
     path = _subdir("patches") / f"{_safe_filename(name)}.json"
-    path.write_text(json.dumps(patch, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_json(path, patch)
     return f"saved {path}"
 
 
@@ -441,7 +441,7 @@ def load_patch_file(name: str, apply: bool = True) -> str:
     path = Path(name).expanduser()
     if not (path.suffix == ".json" and path.exists()):
         path = _subdir("patches") / f"{_safe_filename(name)}.json"
-    patch = json.loads(path.read_text(encoding="utf-8"))
+    patch = patches.read_patch(path)
     return apply_patch(patch) if apply else _dump(patch)
 
 
@@ -453,20 +453,28 @@ def debug_send_cc(cc: int, value: int) -> str:
     return f"CC{cc}={value}"
 
 
+def _validate_debug_read(data: list[int]) -> None:
+    # Raw debug tools must not bypass the backup and readback workflow.
+    if data == [0x43, 0x58, 0]:
+        return
+    if len(data) < 5 or data[:3] != P.HEADER or data[4] != P.OP_READ:
+        raise ValueError('Debug SysEx only supports MG-30 read requests')
+
+
 @tool(debug=True)
-def debug_send_sysex(data: list[int]) -> str:
-    """Send a raw SysEx message (bytes 0..127, without F0/F7)."""
+def debug_send_sysex(data: list[StrictInt]) -> str:
+    """Send an MG-30 SysEx read request, without F0/F7."""
+    _validate_debug_read(data)
     dev.sysex(data)
     return "sent " + " ".join(f"{b:02X}" for b in data)
 
 
 def _write_log(prefix: str, got: list[tuple[float, Any]], header: str = "") -> Path:
-    path = _subdir("logs") / f"{prefix}_{time.strftime('%Y%m%d_%H%M%S')}.txt"
-    with path.open("w", encoding="utf-8") as f:
+    path = _subdir("logs") / f"{prefix}_{time.strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:8]}.txt"
+    with open(path, "x", encoding="utf-8", opener=lambda name, flags: os.open(name, flags, 0o600)) as f:
         if header:
             f.write(header + "\n")
-        for dt, m in got:
-            f.write(f"{dt:8.3f} {m.hex() if m.type == 'sysex' else m}\n")
+        f.writelines(f"{dt:8.3f} {m.hex() if m.type == 'sysex' else m}\n" for dt, m in got)
     return path
 
 
@@ -485,21 +493,21 @@ def debug_monitor(seconds: float = 10.0) -> str:
     dev.ensure()
     seconds = max(0.5, min(55.0, float(seconds)))
     t0 = time.time()
-    time.sleep(seconds)
-    got = [(t - t0, m) for t, m in dev.incoming if t >= t0]
+    got = [(t - t0, m) for t, m in dev.transport.collect(seconds)]
     if not got:
         return f"nothing received in {seconds:.0f} s"
     return f"{len(got)} messages, log: {_write_log('capture', got)}\n{_summary(got)}"
 
 
 @tool(debug=True)
-def debug_sysex_query(data: list[int], wait: float = 1.0) -> str:
-    """Send a SysEx message and collect every reply for `wait` seconds (max 10)."""
+def debug_sysex_query(data: list[StrictInt], wait: float = 1.0) -> str:
+    """Send an MG-30 SysEx read request and collect replies for up to 10 seconds."""
+    _validate_debug_read(data)
     dev.ensure()
     t0 = time.time()
     dev.sysex(data)
-    time.sleep(max(0.1, min(10.0, float(wait))))
-    got = [(t - t0, m) for t, m in dev.incoming if t >= t0]
+    seconds = max(0.1, min(10.0, float(wait)))
+    got = [(t - t0, m) for t, m in dev.transport.collect(seconds)]
     path = _write_log("query", got, "# sent " + " ".join(f"{b:02X}" for b in data))
     return f"{len(got)} replies, log: {path}\n{_summary(got, 40)}"
 
@@ -526,8 +534,8 @@ def debug_probe_cc(ccs: list[int], values: list[int] | None = None) -> str:
             rows.append({"value": v, "changed_bits": [i for i in range(min(len(b), len(base))) if b[i] != base[i]]})
         result["ccs"][str(cc)] = rows
     dev.program(prog)
-    path = _subdir("logs") / f"probe_{time.strftime('%Y%m%d_%H%M%S')}.json"
-    path.write_text(json.dumps(result), encoding="utf-8")
+    path = _subdir("logs") / f"probe_{time.strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:8]}.json"
+    write_json(path, result)
     return f"log: {path}; preset {P.preset_name(prog)} reloaded"
 
 

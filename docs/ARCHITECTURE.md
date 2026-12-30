@@ -14,8 +14,20 @@ hardware findings and user documentation. Reference clones are read-only sources
 - `data/device_map.json`: inherited V5 catalogue; GEN2 additions remain unqualified.
 - `assets.py`: read-only asset inspection.
 - `ir.py`: pair codec, metadata/block reads, guarded backup/write/readback.
-- `ir_conversion.py`: bounded WAV preparation with explicit native policies.
-- `nam.py`: separate bit codec, NAM metadata reads and limited binary inspection.
+- `ir_conversion.py` and `ir_response.py` share one WAV conversion path.
+  The offline response is evaluated from the actual reversed float32 samples.
+- `ir_library.py` ranks WAV paths and compares candidate audio first, then
+  graph bytes, using the existing block reader for every request.
+- `nam.py` inspects plain and container models and reads device names.
+  `nam_conversion.py` invokes the trusted converter and validates its output.
+- `storage.py` bounds local JSON input, rejects duplicate fields and writes
+  exclusive private files with a flush and fsync before a transfer.
+- `write_policy.py` resolves normal mode or optional paired scratch limits.
+- `patches.py` plans all block changes before execution. An offline proposal
+  can omit disabled selectors only with a visible report. Live application
+  refuses the original if any would need to be removed.
+- `workflows.py` shares preset saves, paired selection, IR transfers and
+  process diagnostics across both interfaces.
 - `cli.py` and `server.py`: adapters sharing MG30; MCP serializes whole operations.
 
 No background MIDI resync timer: it raced the new transaction transport and
@@ -24,9 +36,11 @@ Transport requests reject unrelated replies; stored reads match slot and part.
 Preset writes validate all parts before sending, stop on missing ACK, commit,
 and compare every payload. On failure, they report uncertainty instead of success.
 
-Future work should split session/catalogue logic into dedicated modules as it
-grows, and qualify asset transfer separately. Do not introduce a competing CLI
-protocol implementation. Hardware probes use the same pure framing and transport.
+Persistent transfers run with zero automatic retries. A dropped response can
+leave a partially changed slot. Callers receive a recovery path, then choose
+read-only comparison or explicit restoration. Preset and IR storage are
+separate and cannot be treated as an atomic pair. A verified transfer says
+nothing about power-cycle persistence.
 
 Logs, original captures, purchased assets and extracted proprietary packages
 stay private. Published tests contain synthetic GEN2 fixtures plus synthetic
