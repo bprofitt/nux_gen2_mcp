@@ -1,5 +1,27 @@
 # Development status
 
+## 0.4.0 development build, 2026-12-30
+
+Continues the controller branch at `fd84b20`. The [user guide](USER-GUIDE.md)
+covers the new operations. The [community editor review](../research/COMMUNITY-EDITOR.md)
+records the external sources and separates them from physical pedal evidence.
+
+| Area | Implemented | Qualification |
+|---|---|---|
+| Recovery | One checksum-bound archive for a stored preset and its paired cabinet, comparison and individual component recovery | Synthetic device including failures, occupied slots and scratch restrictions |
+| Presets | Inspect QuickTone banks and compare raw parts across file types, including otherwise unexplained changes | Offline synthetic files. QuickTone import remains disabled. |
+| Catalogue | Search 109 panels and 466 controls. Flag ambiguous labels, missing units and selector candidates. | Read-only facts. No new writable model IDs. |
+| Scenes and diagnostics | Observe a manual action and analyze private capture files for ACKs, scene fields, CC80, transferred payload matches and rejected NAM replies | Synthetic traffic. No scene selection. |
+| Cabinets | Native response curve option, analysis of backed-up audio and separate COLLECTION audio snapshots | Offline analysis tested. COLLECTION reads and the optional display need hardware confirmation. |
+| NAM | Back up one slot and compare its full 8192 bytes with local A2-Lite weights or a saved backup | Read protocol tested with simulated replies. No NAM writes. |
+
+**318 tests passed on each of Python 3.10, 3.12 and 3.13** with
+`MG30_NAM2NAMB` set. Coverage includes real MCP stdio calls, upstream
+conversion, all 61 NAM model blocks, malformed and stale replies,
+private file creation and the exact `--replace` flag. No physical MIDI
+device, private recording, paid asset or firmware image was used.
+See the [hardware checklist](HARDWARE-TESTS.md) for the next qualification steps.
+
 ## 0.3.0 source build, 2026-12-30
 
 Based on `phase2-gen2-assets` at `5e49abe`, three commits ahead of the
@@ -53,11 +75,15 @@ in this review.
 2. Resolve the GEN2 model dispatch tables, selector ranges, units and the
    relationship between the reported scene field and the three parts.
    Serial order has earlier hardware evidence. Parallel routing is unqualified.
-3. Establish the auxiliary graph encoding, separate collection bank and
-   empty-slot clearing protocol. A local response plot is available.
-   Transfers stop on uncertainty and require explicit recovery.
-4. NAM model selection, loading and persistence require a reliable full-weight
-   readback and separate destination approval. No slot has been approved.
+3. Compare the native graph to a QuickTone reference and the pedal display.
+   Confirm COLLECTION audio read framing, then establish metadata, graph and
+   selection behavior. Empty-slot clearing remains unqualified.
+4. Confirm the full NAM model read and exact A2-Lite comparison on an already
+   populated slot. Model selection, loading and persistence remain unresolved.
+   No NAM destination has been approved.
+5. Check offline QuickTone inspection against known local originals. Preserve
+   the 44 opaque bytes and confirm variant and record layout before considering
+   any round trip.
 
 Private archives, original assets, hardware captures and proprietary QuickTone
 resources remain outside the public implementation repository. Public tests are

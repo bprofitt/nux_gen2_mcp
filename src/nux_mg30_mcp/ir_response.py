@@ -10,15 +10,29 @@ _RATE = 48000
 _FLOOR_DB = -180
 
 
-def _read_samples(path: Path):
+def _read_samples(path: Path, preset=None):
     import numpy as np
 
-    if path.suffix.casefold() == '.wav':
+    if preset is not None and path.suffix.casefold() != '.mg30patch':
+        raise ValueError('The preset filter only applies to QuickTone .mg30patch files')
+    if path.suffix.casefold() == '.mg30patch':
+        from .quicktone_patch import read_quicktone_audio
+        main = read_quicktone_audio(path, preset)
+        kind, normalization = 'quicktone', 'unknown'
+    elif path.suffix.casefold() == '.wav':
         main, _, _ = _convert_wav(path, 'none')
         kind, normalization = 'wav', 'none'
     else:
         record = read_ir_json(path)
-        if record.get('format') == 'mg30-gen2-ir-raw-v1':
+        if record.get('format') == 'mg30-gen2-tone-v1':
+            from .tone_archive import read_tone_audio
+            main = read_tone_audio(record)
+            kind, normalization = 'tone', 'unknown'
+        elif record.get('format') == 'mg30-gen2-collection-audio-v1':
+            from .collection import decode_collection
+            main = decode_collection(record)
+            kind, normalization = 'collection', 'unknown'
+        elif record.get('format') == 'mg30-gen2-ir-raw-v1':
             main, _, metadata = decode_ir_backup(record)
             if metadata['status'] != 1:
                 raise ValueError('Cannot analyze an empty IR slot')
@@ -84,15 +98,15 @@ def _svg(hz, db, kind):
     return '\n'.join(lines)
 
 
-def analyze_ir(path, output=None, points=120) -> dict:
-    """Analyze the native FIR in a source WAV, prepared JSON or occupied IR backup.
+def analyze_ir(path, output=None, points=120, preset=None) -> dict:
+    """Analyze the native FIR in a WAV, prepared file, backup or occupied patch cabinet.
 
     WAV input uses the conversion pipeline without normalization. A prepared
     file reports the actual gain baked into its samples. No MIDI is accessed.
     """
     if type(points) is not int or not 8 <= points <= 2048:
         raise ValueError('IR response points must be an integer from 8 to 2048')
-    samples, kind, normalization = _read_samples(Path(path).expanduser())
+    samples, kind, normalization = _read_samples(Path(path).expanduser(), preset)
     hz, db = _response(samples, points)
     peak = int(db.argmax())
     result = {

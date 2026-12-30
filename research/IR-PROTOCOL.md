@@ -56,3 +56,22 @@ Executable and extracted resources are not distributed.
   prepared assets/backups but is not a device wire checksum.
 - Conversion VA4aa4a0, normalization VA4aa290, transform setup VA4a47cb.
 - Main read/write VA4ab340/4aa700; auxiliary VA4aaea0/4aaa40.
+
+## Optional display curve and COLLECTION audio in 0.4.0
+
+The [community editor reference](COMMUNITY-EDITOR.md) describes 600 logarithmic
+columns from 20 Hz to 22050 Hz over a 60 dB range, with a peak of 305.
+The opt-in native implementation uses a 524288-point FFT of the final float32
+samples. For each column it takes the largest magnitude, expresses it relative
+to the global in-band peak and rounds the top 60 dB into 0..305. The result
+uses 600 little-endian uint16 values. This approximation is labeled
+`native-response-v1`. Loading a prepared file recomputes the curve and checks
+its bytes. The neutral default and existing files remain supported.
+
+Separate bank reads use command 6A, read operation 00 and the same paired
+address codec as command 10. Slots 0..63, sample offsets 0..2016 step 32.
+Each response must have operation 02, an exact address and a canonical
+128-byte decoded payload. One complete read takes 64 replies. Snapshots
+bind the slot and audio with a host checksum. Collection metadata, graph
+readback, selection and writes remain unqualified. Never treat an audio-only
+snapshot as a restorable paired IR. No stock hardware test of 6A is recorded.

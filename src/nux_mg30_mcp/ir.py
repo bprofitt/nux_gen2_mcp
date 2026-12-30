@@ -196,7 +196,12 @@ class IRReader:
     def restore(self, slot, source_path, backup_path, *, replace=False):
         """Replay a validated occupied backup including all original metadata bytes."""
         validate_slot(slot)
-        main, graph, metadata = load_ir_backup(source_path)
+        return self.restore_record(slot, read_ir_json(source_path), backup_path, replace=replace)
+
+    def restore_record(self, slot, record, backup_path, *, replace=False):
+        """Restore a standalone or embedded raw record without an intermediate file."""
+        validate_slot(slot)
+        main, graph, metadata = decode_ir_backup(record)
         if metadata['status'] != 1:
             raise ValueError('Clearing a slot from an empty IR backup remains unqualified')
         return self._transfer(slot, main, graph, bytes.fromhex(metadata['raw_hex']), backup_path, replace)

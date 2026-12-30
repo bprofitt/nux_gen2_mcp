@@ -16,6 +16,7 @@ def extract(resource):
             if control['elementType'] not in (2, 3):
                 continue
             controls.append({'index': control['midiCC'], 'label_key': control['languageKey'],
+                'element_type': control['elementType'],
                 'ui_min': control['parameter1'], 'ui_max': control['parameter2'],
                 'ui_default': control['parameter3'], 'wire_range_qualified': False,
                 'units': None})

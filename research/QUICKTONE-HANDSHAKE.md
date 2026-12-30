@@ -61,3 +61,11 @@ The 0.3.0 host retains this negotiation sequence. It bounds pending-message
 draining and keeps foreground monitoring separate from active transactions.
 Offline replay verifies stale-reply rejection, timeouts and decode failure.
 A real-device reconnection check for this build is still pending.
+
+## Capture review in 0.4.0
+
+No handshake commands have changed. The new offline analyzer pairs requests
+with fresh responses in the local traffic log. It counts editor-version
+ACK lengths excluding F0 and F7, checks addressed preset and cabinet replies
+and separates stale traffic. An ACK alone cannot confirm stored payloads.
+Summary files exclude the original identifiers, paths and MIDI payloads.

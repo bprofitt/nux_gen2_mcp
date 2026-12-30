@@ -53,9 +53,11 @@ def inspect(source: str) -> dict:
     return inspect_asset(str(path))
 
 
-def prepare(source, output=None, normalization='spectral'):
+def prepare(source, output=None, normalization='spectral', graph='neutral'):
     """Mirror an in-library source under converted/ unless given a new explicit path."""
     path = Path(source).expanduser().resolve()
+    if graph not in ('neutral', 'response'):
+        raise ValueError('Unknown IR graph policy')
     if output:
         target = Path(output).expanduser()
     else:
@@ -65,11 +67,12 @@ def prepare(source, output=None, normalization='spectral'):
         if normalization not in ('spectral', 'peak', 'none'):
             raise ValueError('Unknown normalization policy')
         converted = root / 'converted'
-        target = (converted / path.relative_to(root)).with_suffix(f'.{normalization}.json')
+        suffix = '.response' if graph == 'response' else ''
+        target = (converted / path.relative_to(root)).with_suffix(f'.{normalization}{suffix}.json')
         if converted.is_symlink() or not target.parent.resolve().is_relative_to(converted):
             raise ValueError('Converted output must stay inside the library converted directory')
         target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    return {**prepare_ir(path, target, normalization), 'output': str(target.absolute())}
+    return {**prepare_ir(path, target, normalization, graph), 'output': str(target.absolute())}
 
 
 def _compare_blocks(reader, slot, main, graph):

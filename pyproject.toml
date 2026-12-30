@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "nux-gen2-mcp"
-version = "0.3.0"
+version = "0.4.0"
 description = "MCP server that lets an AI assistant control a NUX MG-30 guitar processor over USB MIDI"
 readme = "README.md"
 license = "MIT"
@@ -44,3 +44,6 @@ packages = ["src/nux_mg30_mcp"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"research/GEN2-CATALOGUE-FACTS.json" = "nux_mg30_mcp/data/gen2_catalogue.json"

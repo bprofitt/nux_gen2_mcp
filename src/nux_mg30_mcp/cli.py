@@ -4,7 +4,15 @@ import json
 import os
 import sys
 
-from . import __version__, ir_library, patches, workflows
+from . import (
+    __version__,
+    ir_library,
+    nam_readback,
+    patches,
+    preset_diff,
+    tone_archive,
+    workflows,
+)
 from . import protocol as P
 from .device import MG30
 from .transport import MidiTransport
@@ -21,6 +29,38 @@ def build_parser():
     models = sub.add_parser('models', help='Browse the local model and control map offline')
     models.add_argument('block', nargs='?', default='')
     models.add_argument('--query', default='')
+    panels = sub.add_parser('gen2-catalogue', help='Browse QuickTone control evidence offline')
+    panels.add_argument('block', nargs='?', default='')
+    panels.add_argument('--query', default='')
+    panels.add_argument('--details', action='store_true')
+    capture = sub.add_parser('analyze-capture', help='Summarize private traffic.jsonl offline')
+    capture.add_argument('source')
+    capture.add_argument('--output', help='New JSON file for the redacted summary')
+    inspect_patch = sub.add_parser('quicktone-inspect', help='Inspect a .mg30patch file offline')
+    inspect_patch.add_argument('source')
+    inspect_patch.add_argument('--preset', help='Decode one program in detail')
+    diff = sub.add_parser('preset-diff', help='Compare two preset exports, archives or banks offline')
+    diff.add_argument('before')
+    diff.add_argument('after')
+    diff.add_argument('--before-preset')
+    diff.add_argument('--after-preset')
+    observe = sub.add_parser('observe-scene', help='Observe one manual change without sending a scene command')
+    observe.add_argument('--seconds', default=10, type=int, help='Observation window, 1..45')
+    tone = sub.add_parser('tone-backup', help='Back up a stored preset with its paired cabinet')
+    tone.add_argument('preset')
+    tone.add_argument('output', nargs='?')
+    for command, desc in (('tone-inspect', 'Check a tone archive offline'),
+                          ('tone-compare', 'Compare both components and plan recovery'),
+                          ('tone-restore', 'Restore one component to an explicit destination')):
+        action = sub.add_parser(command, help=desc)
+        action.add_argument('archive')
+        if command == 'tone-compare':
+            action.add_argument('--target')
+        elif command == 'tone-restore':
+            action.allow_abbrev = False
+            action.add_argument('target')
+            action.add_argument('component', choices=('preset', 'ir'))
+            action.add_argument('--replace', action='store_true', help='Allow occupied IR replacement')
     preview = sub.add_parser('patch-preview', help='Check a tone recipe offline and report disabled selectors')
     preview.add_argument('file')
     preview.add_argument('--output', help='Write a new proposal omitting disabled selectors for review')
@@ -29,6 +69,7 @@ def build_parser():
     discover.add_argument('--limit', type=int)
     response = sub.add_parser('ir-response', help='Analyze a WAV, prepared IR or occupied backup offline')
     response.add_argument('source')
+    response.add_argument('--preset', help='Program inside a QuickTone .mg30patch bank')
     response.add_argument('--output', help='New SVG file')
     response.add_argument('--points', type=int, default=120)
     match = sub.add_parser('ir-match', help='Compare native audio and graph without changing any slots')
@@ -48,12 +89,27 @@ def build_parser():
         action.add_argument('source', help='Preset label in backup')
         action.add_argument('--target', help='Destination label, defaults to source')
     sub.add_parser('nam-list', help='List the ten NAM slots without loading models')
+    nam_backup = sub.add_parser('nam-backup', help='Experimental read of one complete NAM slot')
+    nam_backup.add_argument('slot', type=int)
+    nam_backup.add_argument('output', nargs='?')
+    nam_check = sub.add_parser('nam-inspect', help='Inspect or compare a NAM backup offline')
+    nam_check.add_argument('archive')
+    nam_check.add_argument('--source', help='A2-Lite NAM, NAMB or a second backup')
+    nam_verify = sub.add_parser('nam-verify', help='Compare one complete NAM slot to a file without writing')
+    nam_verify.add_argument('slot', type=int)
+    nam_verify.add_argument('source')
+    for action in (nam_check, nam_verify):
+        action.add_argument('--submodel', type=int, default=0)
     nam_convert = sub.add_parser('nam-convert', help='Convert a supported A2-Lite model offline')
     nam_convert.add_argument('source')
     nam_convert.add_argument('output')
     nam_convert.add_argument('--submodel', type=int, default=0)
     inspect = sub.add_parser('inspect-asset', help='Inspect a WAV, NAM or NAMB file offline')
     inspect.add_argument('file')
+    collection = sub.add_parser('collection-read', help='Experimental read of COLLECTION audio only')
+    collection.add_argument('slot', type=int, help='0..63, separate from paired IR slots')
+    collection.add_argument('--source', help='Compare audio with a prepared IR or occupied raw IR backup')
+    collection.add_argument('--output', help='New audio snapshot JSON, without graph or directory data')
     ir = sub.add_parser('ir-info', help='Read one IR slot name and status')
     ir.add_argument('slot', type=int)
     ir_select = sub.add_parser('ir-select', help='Enable the current preset’s occupied custom IR')
@@ -71,6 +127,8 @@ def build_parser():
     convert.add_argument('source')
     convert.add_argument('output', nargs='?', help='New JSON file, defaults to the library converted folder')
     convert.add_argument('--normalization', choices=['spectral', 'peak', 'none'], default='spectral')
+    convert.add_argument('--graph', choices=['neutral', 'response'], default='neutral',
+                         help='Neutral display or approximate native frequency response')
     upload = sub.add_parser('ir-upload', help='Upload a prepared IR with backup and readback')
     upload.add_argument('slot', type=int)
     upload.add_argument('prepared')
@@ -78,6 +136,7 @@ def build_parser():
     for action in (upload, ir_restore):
         action.add_argument('--backup', help='New backup path, defaults to a unique file in MG30_DATA_DIR/backups')
     for action in (upload, ir_restore, ir_test):
+        action.allow_abbrev = False
         action.add_argument('--replace', action='store_true', help='Authorize replacing this occupied IR slot')
     sub.add_parser('connect', help='Check identity, compatibility and decoded state')
     sub.add_parser('state', help='Read current program, scene field and live controls')
@@ -154,6 +213,21 @@ def _connected(dev, args):
     command = args.command
     if command == 'connect':
         return {'identity': dev.identity, 'qualification': dict(dev.qualification)}
+    if command == 'tone-backup':
+        return tone_archive.backup_tone(dev, args.preset, args.output)
+    if command == 'tone-compare':
+        return tone_archive.compare_tone(dev, args.archive, args.target)
+    if command == 'tone-restore':
+        return tone_archive.restore_tone_component(dev, args.archive, args.target, args.component,
+                                                   replace=args.replace)
+    if command == 'observe-scene':
+        def ready():
+            print(f'Change the scene once now. Listening for {args.seconds} seconds.', file=sys.stderr, flush=True)
+        return preset_diff.observe_scene(dev, args.seconds, ready)
+    if command == 'nam-backup':
+        return nam_readback.backup_nam(dev, args.slot, args.output)
+    if command == 'nam-verify':
+        return nam_readback.verify_nam(dev, args.slot, args.source, args.submodel)
     if command == 'nam-list':
         from .nam import slot_info
         dev.ensure_gen2()
@@ -168,6 +242,9 @@ def _connected(dev, args):
         return workflows.restore_ir(dev, args.slot, args.source, args.backup, replace=args.replace)
     if command == 'ir-verify':
         return workflows.ir_reader(dev).verify(args.slot, args.source)
+    if command == 'collection-read':
+        from .collection import read_collection
+        return read_collection(dev, args.slot, args.source, args.output)
     if command == 'ir-info':
         return workflows.ir_reader(dev).metadata(args.slot)
     if command == 'ir-backup':
@@ -223,6 +300,25 @@ def _run(args):
     command = args.command
     if command == 'doctor':
         return workflows.controller_info()
+    if command == 'gen2-catalogue':
+        from .catalogue import gen2_catalogue
+        return gen2_catalogue(MG30(), args.block, args.query, args.details)
+    if command == 'analyze-capture':
+        from .capture_analysis import analyze_capture
+        from .storage import write_json
+        summary = analyze_capture(args.source)
+        if args.output:
+            write_json(args.output, summary)
+        return summary
+    if command == 'tone-inspect':
+        return tone_archive.inspect_tone(args.archive)
+    if command == 'quicktone-inspect':
+        from .quicktone_patch import inspect_quicktone_patch
+        return inspect_quicktone_patch(MG30(), args.source, args.preset)
+    if command == 'preset-diff':
+        return preset_diff.diff_presets(MG30(), args.before, args.after, args.before_preset, args.after_preset)
+    if command == 'nam-inspect':
+        return nam_readback.inspect_nam_backup(args.archive, args.source, args.submodel)
     if command == 'models':
         return patches.catalogue(MG30(), args.block, args.query)
     if command == 'patch-preview':
@@ -231,12 +327,12 @@ def _run(args):
         return ir_library.discover(args.query, args.limit)
     if command == 'ir-response':
         from .ir_response import analyze_ir
-        return analyze_ir(args.source, args.output, args.points)
+        return analyze_ir(args.source, args.output, args.points, args.preset)
     if command == 'nam-convert':
         from .nam_conversion import convert_nam
         return convert_nam(args.source, args.output, args.submodel)
     if command == 'ir-prepare':
-        return ir_library.prepare(args.source, args.output, args.normalization)
+        return ir_library.prepare(args.source, args.output, args.normalization, args.graph)
     if command == 'inspect-asset':
         from .assets import inspect_asset
         return inspect_asset(args.file)
@@ -260,7 +356,8 @@ def main(argv=None):
     try:
         result = _run(args)
         print(json.dumps(result, indent=2, allow_nan=False))
-        if args.command in ('verify', 'ir-verify') and not result['verified']:
+        if (args.command in ('verify', 'ir-verify', 'nam-verify', 'nam-inspect', 'tone-compare', 'collection-read')
+                and result.get('verified') is False):
             return 1
         return 0
     except Exception as exc:  # noqa: BLE001 - command boundary for MIDI backend errors

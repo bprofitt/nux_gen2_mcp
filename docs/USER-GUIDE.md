@@ -90,6 +90,81 @@ compare with the backup before deciding whether to restore. The controller
 never automatically retries an uncertain persistent write. Use
 [IR verification and recovery](ASSETS.md) for cabinet assets.
 
+## Back up a whole preset and its paired cabinet
+
+`tone-backup` reads one stored sound, including the IR slot with the same
+program number, whether or not that cabinet is enabled. It excludes unsaved
+edits, COLLECTION audio and NAM models. Back up external dependencies separately.
+
+```bash
+mg30 tone-backup 32C /private/original.json
+mg30 tone-inspect /private/original.json
+mg30 tone-compare /private/original.json
+mg30 tone-compare /private/original.json --target 32D
+```
+
+Only `tone-inspect` works offline. Comparison reports differences in each preset
+part, the IR audio, graph and metadata. The CLI exits 1 on differences.
+Review the plan before changing anything. To recover the original 32C after
+a change, use only the command for the component that needs recovery.
+
+```bash
+mg30 tone-restore /private/original.json 32C ir --replace
+mg30 tone-compare /private/original.json
+mg30 tone-restore /private/original.json 32C preset
+mg30 tone-compare /private/original.json
+```
+
+The first command authorizes replacing the occupied IR. Each change creates
+its own backup. A preset enabling custom IR model 20 requires the archived
+audio in the target's paired slot first. If it differs, restore the IR,
+then compare again. Empty IR archives cannot clear an occupied slot.
+A change to the cabinet can affect the sound even if the preset stays intact.
+Recovery is never automatic. After a failure, keep both the original archive
+and the returned backup path. In MCP, use a bare backup filename or an
+absolute archive path. Use absolute paths when sharing files between tools.
+
+## Inspect and compare sounds offline
+
+```bash
+mg30 gen2-catalogue efx --query 'FULL-OD HP' --details
+mg30 quicktone-inspect /private/bank.mg30patch
+mg30 quicktone-inspect /private/bank.mg30patch --preset 32C
+mg30 preset-diff /private/bank.mg30patch /private/original.json --before-preset 32C
+mg30 preset-diff /private/bank.json /private/bank.json --before-preset 32C --after-preset 32D
+```
+
+The catalogue shows QuickTone panel names, controls, ranges and duplicate
+labels. A missing unit or type means the source did not establish it.
+Use `models` to see the controller map. A numbered panel cannot select a model.
+
+QuickTone inspection checks every record and decodes the chosen program.
+This reader never imports QuickTone data to the pedal. Comparisons accept
+a controller export, bank backup, tone archive or QuickTone file on either
+side. Pick a program for each multi-slot bank. `preset-diff` compares all
+three preset payloads, including model numbers, bypass state, control values,
+chain order and changes in unmapped bits. Control values include selector
+flags. A matching preset may sound different if external cabinets or models
+differ. The diff reports changes in JSON and exits 0 on a valid comparison.
+
+## Observe a scene change
+
+Use the pedal's own scene control when the command prompts you. Change scenes
+once and leave the program and other controls alone. Keep the capture private.
+
+```bash
+mg30 --capture /private/scene-test observe-scene --seconds 12
+mg30 analyze-capture /private/scene-test --output /private/scene-summary.json
+```
+
+The observer reads the position and all three edit-buffer parts before and
+after a passive listening window. It sends no scene CC. Record the scene
+shown on the pedal at each end. A program change can invalidate the comparison.
+The live diff may include preset names. Only the offline capture summary
+omits names, addresses, paths and payloads. It counts CC79 and CC80, reported
+field changes, reply lengths and matched reads, and checks recorded transfers.
+A missing event does not establish that the switch did nothing.
+
 ## Advanced operations
 
 To reorder serial blocks in all three stored parts, specify each name exactly

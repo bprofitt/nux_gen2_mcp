@@ -45,3 +45,22 @@ nothing about power-cycle persistence.
 Logs, original captures, purchased assets and extracted proprietary packages
 stay private. Published tests contain synthetic GEN2 fixtures plus synthetic
 malformed data. Original capture-derived tests remain on the private branch.
+
+## GEN2 recovery and inspection in 0.4.0
+
+- `tone_archive.py` combines an addressed preset and a raw paired IR under
+  one checksum. It checks consistency across a read, computes a recovery
+  plan and delegates each individual change to the existing guarded writer.
+- `quicktone_patch.py` parses bounded local banks. `preset_diff.py` compares
+  validated payloads across formats and brackets a manual action with
+  position and edit-buffer reads.
+- `catalogue.py` uses packaged control facts separately from the writable
+  map. The extraction script records element types when available.
+- `nam_readback.py` and `collection.py` provide experimental read paths
+  with strict addressing and independent checksums. Neither exposes a write.
+- `capture_analysis.py` reads bounded local MIDI event logs. It aggregates
+  transaction results and passive control observations, without including
+  addresses or payloads in the report.
+
+The [external evidence and its limits](../research/COMMUNITY-EDITOR.md) are
+tracked separately from the results of physical testing.

@@ -26,3 +26,13 @@ assets/
 diagnostics/
 firmware/
 research/quicktone/
+
+# Local QuickTone exports, instrument assets and raw MIDI sessions
+*.[mM][gG]30[pP][aA][tT][cC][hH]
+*.[sS][yY][xX]
+traffic.jsonl
+*.[wW][aA][vV]
+*.[nN][aA][mM]
+*.[nN][aA][mM][bB]
+!tests/fixtures/synthetic-a2-lite.nam
+!tests/fixtures/synthetic-a2-lite.namb

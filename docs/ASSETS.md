@@ -19,7 +19,9 @@ under `converted/`, mirroring the source folders and including normalization
 in its filename. Both interfaces return the output path.
 
 `ir-response` and MCP `ir_response` accept a source WAV, a prepared JSON file
-or an occupied raw backup. They return 8 to 2048 logarithmically spaced
+or an occupied raw backup. They also accept a tone archive, a COLLECTION
+audio snapshot or a QuickTone file. For a multi-record file, use
+`mg30 ir-response /private/bank.mg30patch --preset 32C`. They return 8 to 2048 logarithmically spaced
 measurements from 20 Hz to 20 kHz and an optional SVG. The curve shows
 magnitude in dB relative to a unit impulse, floored at −180 dB. WAV analysis
 uses the native conversion with no normalization. Prepared files include
@@ -111,10 +113,28 @@ explicit alternatives. Silence, non-finite data and unstable/excessive gain are
 rejected. Native resampling/downmixing is not claimed bit-identical to JUCE.
 Original files are never modified. The prepared JSON records policy and hashes.
 
-The pedal's 600 auxiliary uint16 values still use the neutral placeholder
-for native preparation. The local SVG renderer is independent of these bytes.
-QuickTone's curve encoding and the effective hardware processing length
-remain unqualified.
+Use `mg30 ir-prepare /private/IRs/cab.wav --graph response` or MCP
+`prepare_ir(graph="response")` for an approximate 600-column frequency
+display. This creates a separate `.response.json` in the configured library.
+The default `neutral` preserves previous behavior. Both policies produce
+identical samples for the same source and normalization. The display curve
+is checked against the audio on load. The local SVG is independent of the
+display policy. Neither the pedal display nor the effective processing
+length has been verified for this new curve.
+
+## Check COLLECTION audio
+
+```bash
+mg30 collection-read 0 --output /private/collection0.json
+mg30 collection-read 0 --source /private/collection0.json
+mg30 ir-response /private/collection0.json --output /private/collection0.svg
+```
+
+This experimental read accesses one zero-based COLLECTION slot (0..63).
+It compares all 8192 audio bytes with a previous snapshot, a prepared IR,
+or an occupied per-preset IR backup. It cannot determine the cabinet name,
+occupancy or display graph. The snapshot is suitable for analysis only.
+No collection selection or replacement is enabled.
 
 ## Wire evidence
 
@@ -190,7 +210,26 @@ including the actual converter, set MG30_NAM2NAMB when running pytest.
 
 The published synthetic fixture and a public MIT-licensed NAMCore A2 example
 converted successfully on Linux. No Windows application or service is required.
-**NAM upload/selection remain disabled:** container conversion is not evidence
-of pedal loading. Full model-weight backup/readback is still unresolved, and
-no persistent NAM slot has been approved. The silent synthetic fixture is for
-parser tests, not an audible amp test.
+**NAM upload and selection remain disabled.** The silent synthetic fixture
+only tests parsing. No persistent NAM slot has been approved.
+
+## Compare a NAM slot with a local model
+
+```bash
+mg30 nam-list
+mg30 nam-backup 0 /private/amp0.json
+mg30 nam-inspect /private/amp0.json --source /private/model.nam --submodel 0
+mg30 nam-verify 0 /private/model.namb
+mg30 nam-verify 0 /private/amp0.json
+```
+
+Slot 0 is the first of ten USER AMP locations. Full readback is experimental.
+The backup includes metadata and all 8192 bytes. The controller checks that
+the slot metadata is stable throughout the read. Missing, truncated or
+misaddressed chunks cannot produce a backup. `nam-inspect` is offline.
+`nam-verify` reads the pedal. Either command accepts a backup, validated A2-Lite
+NAMB or eligible 48 kHz NAM as the reference. Comparisons with a model cover
+1871 little-endian float32 weights and all 708 zero padding bytes. Comparisons
+with a backup include the item type and metadata apart from the slot address.
+A byte match does not establish whether the pedal can load or play a model.
+An all-zero snapshot is flagged separately. Never publish model backups.

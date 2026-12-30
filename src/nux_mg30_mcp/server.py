@@ -27,7 +27,7 @@ except ModuleNotFoundError:  # mcp 2.x renamed FastMCP
 
 from pydantic import StrictBool, StrictInt
 
-from . import ir_library, patches, workflows
+from . import ir_library, nam_readback, patches, preset_diff, tone_archive, workflows
 from . import protocol as P
 from .device import MG30
 from .storage import data_dir, new_backup, write_json
@@ -102,11 +102,12 @@ def find_matching_ir(prepared_file: str, first: int = 0, last: int = 127,
 
 
 @tool()
-def ir_response(source: str, output: str = '', points: int = 120) -> str:
-    """Analyze the 48 kHz IR locally from WAV, prepared JSON or occupied backup.
+def ir_response(source: str, output: str = '', points: int = 120,
+                preset: StrictInt | str | None = None) -> str:
+    """Analyze a WAV, prepared IR, collection snapshot, tone or IR backup, or .mg30patch (use preset for banks).
     Optionally save a new SVG graph. No MIDI. This is the native 2048-tap response."""
     from .ir_response import analyze_ir
-    return _dump(analyze_ir(source, output, points))
+    return _dump(analyze_ir(_backup_or_local(source), output, points, preset))
 
 
 # ---------------------------------------------------------------- connection
@@ -154,11 +155,11 @@ def convert_nam(source: str, output: str, submodel: StrictInt = 0) -> str:
 
 
 @tool()
-def prepare_ir(source: str, output: str = '', normalization: str = 'spectral') -> str:
-    """Prepare WAV locally; never alters original. Graph is a neutral placeholder.
+def prepare_ir(source: str, output: str = '', normalization: str = 'spectral', graph: str = 'neutral') -> str:
+    """Prepare WAV locally. Graph may be neutral or response (approximate native display).
     Library sources default to a new JSON file in converted/. Returns its output path.
     Native resampling can differ from QuickTone. Existing files are preserved."""
-    return _dump(ir_library.prepare(source, output, normalization))
+    return _dump(ir_library.prepare(source, output, normalization, graph))
 
 
 @tool()
@@ -181,6 +182,122 @@ def _backup_path(filename: str) -> Path:
 
 
 @tool()
+def backup_nam(slot: StrictInt, output: str = '') -> str:
+    """Experimental read-only backup of one 0-based NAM slot (0..9) to a new private JSON file."""
+    path = _backup_path(output) if output else None
+    return _dump(nam_readback.backup_nam(dev, slot, path))
+
+
+def _backup_or_local(source: str) -> Path:
+    """Bare backup names take precedence over a same-named local file."""
+    path = Path(source).expanduser()
+    if path.name == source:
+        candidate = data_dir(create=False) / 'backups' / source
+        if candidate.is_file():
+            return candidate
+    return path
+
+
+def _reference_path(source: str) -> Path:
+    path = Path(source).expanduser()
+    if path.name == source and path.suffix.casefold() not in ('.nam', '.namb'):
+        return _backup_path(source)
+    return path
+
+
+@tool()
+def verify_nam(slot: StrictInt, source: str, submodel: StrictInt = 0) -> str:
+    """Compare an entire NAM slot (0..9) to a backup or A2-Lite NAM/NAMB. Experimental, no upload."""
+    return _dump(nam_readback.verify_nam(dev, slot, _reference_path(source), submodel))
+
+
+@tool()
+def inspect_nam_backup(archive: str, source: str = '', submodel: StrictInt = 0) -> str:
+    """Check a NAM backup offline, optionally comparing it to a backup, A2-Lite NAM or NAMB."""
+    reference = _reference_path(source) if source else None
+    return _dump(nam_readback.inspect_nam_backup(_backup_path(archive), reference, submodel))
+
+
+@tool()
+def read_collection_ir(slot: StrictInt, source: str = '', output: str = '') -> str:
+    """Experimental read of one COLLECTION slot (0..63), audio only.
+    Optionally compare to a prepared IR or occupied IR backup, and save a new audio snapshot.
+    This is separate from the per-preset IR bank. No selection, upload or restore."""
+    from .collection import read_collection
+    reference = _backup_or_local(source) if source else None
+    return _dump(read_collection(dev, slot, reference, _backup_path(output) if output else None))
+
+
+@tool()
+def backup_tone(preset: StrictInt | str, output: str = '') -> str:
+    """Back up one stored preset and its entire paired IR to a new private archive."""
+    return _dump(tone_archive.backup_tone(dev, preset, _backup_path(output) if output else None))
+
+
+@tool()
+def inspect_tone(archive: str) -> str:
+    """Validate a local tone archive offline and report paired IR status."""
+    return _dump(tone_archive.inspect_tone(_backup_path(archive)))
+
+
+@tool()
+def compare_tone(archive: str, target: StrictInt | str | None = None) -> str:
+    """Compare a stored preset and its paired IR with an archive and plan recovery. No writes."""
+    return _dump(tone_archive.compare_tone(dev, _backup_path(archive), target))
+
+
+@tool()
+def restore_tone_component(archive: str, target: StrictInt | str, component: str,
+                           replace: StrictBool = False) -> str:
+    """Restore only the named component (ir or preset) to one explicitly authorized destination.
+    Use compare_tone first. Set replace=true only for an authorized occupied IR replacement.
+    Changed destinations are backed up and read back. Does not restore unrelated components."""
+    return _dump(tone_archive.restore_tone_component(dev, _backup_path(archive), target,
+                                                     component, replace=replace))
+
+
+@tool()
+def gen2_catalogue(block: str = '', query: str = '', details: StrictBool = False) -> str:
+    """Search QuickTone panels and controls offline. UI labels cannot authorize hardware IDs."""
+    from .catalogue import gen2_catalogue as browse
+    return _dump(browse(dev, block, query, details))
+
+
+@tool()
+def inspect_quicktone_patch(source: str, preset: StrictInt | str | None = None) -> str:
+    """Inspect a local .mg30patch file offline. Specify a preset for detailed controls. No import."""
+    from .quicktone_patch import inspect_quicktone_patch as inspect
+    return _dump(inspect(dev, source, preset))
+
+
+@tool()
+def diff_presets(before: str, after: str, before_preset: StrictInt | str | None = None,
+                 after_preset: StrictInt | str | None = None) -> str:
+    """Compare three preset payloads offline. Use file paths for exports, banks, tones or .mg30patch.
+    Specify the before and after labels for multi-slot banks. External audio is excluded."""
+    return _dump(preset_diff.diff_presets(dev, _backup_or_local(before), _backup_or_local(after),
+                                          before_preset, after_preset))
+
+
+@tool()
+def observe_scene_change(seconds: StrictInt = 10) -> str:
+    """Observe one manual action over 1..45 seconds. Reads position and all edit-buffer parts
+    before and after. Does not send a scene command or save any edits."""
+    return _dump(preset_diff.observe_scene(dev, seconds))
+
+
+@tool()
+def analyze_capture(source: str, output: str = '') -> str:
+    """Summarize a local MIDI traffic.jsonl or directory offline. No raw payloads or names.
+    Optionally create a new private JSON summary file."""
+    from .capture_analysis import analyze_capture as analyze
+    summary = analyze(source)
+    if output:
+        write_json(output, summary)
+    return _dump(summary)
+
+
+@tool()
 def restore_ir(slot: StrictInt, backup_file: str, replace: StrictBool = False) -> str:
     """Restore one occupied raw IR backup. Always back up the target before writing.
     Set replace=true only for an authorized replacement of an occupied slot."""
@@ -191,12 +308,7 @@ def restore_ir(slot: StrictInt, backup_file: str, replace: StrictBool = False) -
 def verify_ir(slot: StrictInt, source: str) -> str:
     """Read back one IR without writing. Compare audio, graph and exact backup
     metadata. A prepared file checks occupancy because it has no device name."""
-    path = Path(source).expanduser()
-    if path.name == source:
-        candidate = _backup_path(source)
-        if candidate.is_file():
-            path = candidate
-    return _dump(workflows.ir_reader(dev).verify(slot, path))
+    return _dump(workflows.ir_reader(dev).verify(slot, _backup_or_local(source)))
 
 
 @tool()

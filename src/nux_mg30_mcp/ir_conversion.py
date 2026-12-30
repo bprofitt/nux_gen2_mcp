@@ -1,8 +1,8 @@
-"""Native WAV preparation; explicit conversion policy, no original-file changes.
+"""Native WAV preparation with explicit conversion policies.
 
-The sample layout and normalization band derive from QuickTone. Resampling and
-mono averaging are native policies, not claimed bit-identical to JUCE. The graph
-is currently neutral: QuickTone's visual curve generation remains unqualified.
+The sample layout and normalization band derive from QuickTone. Resampling,
+mono averaging and optional display curves use independent approximations.
+The default graph remains neutral pending display qualification on hardware.
 """
 import hashlib
 import math
@@ -15,6 +15,7 @@ from .storage import write_json
 _NORMALIZATIONS = ('spectral', 'peak', 'none')
 _SUBTYPES = ('PCM_U8', 'PCM_16', 'PCM_24', 'PCM_32', 'FLOAT', 'DOUBLE')
 _AUXILIARY = (152).to_bytes(2, 'little') * 600
+_GRAPHS = {'neutral': 'neutral-placeholder', 'response': 'native-response-v1'}
 
 
 def _convert_wav(source: Path, normalization: str):
@@ -71,17 +72,34 @@ def _convert_wav(source: Path, normalization: str):
                             'channels': channels, 'subtype': subtype}, gain
 
 
-def prepare_ir(source, output, normalization='spectral'):
+def _response_graph(main: bytes) -> bytes:
+    """Approximate the reported MG-30 display scale using the final wire taps."""
+    import numpy as np
+
+    # A 0.092 Hz bin width gives even the narrowest column (~0.235 Hz)
+    # multiple bins. Assign each bin to one half-open log-frequency interval.
+    n_fft = 1 << 19
+    taps = np.frombuffer(main, '<f4')[::-1].astype(np.float64)
+    magnitude = np.abs(np.fft.rfft(taps, n=n_fft))
+    edges = np.ceil(np.geomspace(20, 22050, 601) * n_fft / 48000).astype(np.intp)
+    peaks = np.maximum.reduceat(magnitude[:edges[-1]], edges[:-1])
+    db = 20 * np.log10(np.maximum(peaks / peaks.max(), 1e-3))
+    return np.rint((db + 60) * (305 / 60)).astype('<u2').tobytes()
+
+
+def prepare_ir(source, output, normalization='spectral', graph='neutral'):
+    if not isinstance(graph, str) or graph not in _GRAPHS:
+        raise ValueError('Unknown IR graph policy')
     source, output = Path(source).expanduser(), Path(output).expanduser()
     if source.resolve() == output.resolve():
         raise ValueError('Output must differ from the original asset')
     main, details, gain = _convert_wav(source, normalization)
-    auxiliary = _AUXILIARY
+    auxiliary = _response_graph(main) if graph == 'response' else _AUXILIARY
     result = {'format': 'mg30-gen2-ir-prepared-v1', 'sample_rate': 48000,
               'samples': 2048, 'encoding': 'reversed-float32-le',
               'source_sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
               'source': details,
-              'normalization': normalization, 'gain': gain, 'graph': 'neutral-placeholder',
+              'normalization': normalization, 'gain': gain, 'graph': _GRAPHS[graph],
               'conversion_equivalence': 'native-policy; not bit-identical to QuickTone',
               'main_hex': main.hex(), 'auxiliary_hex': auxiliary.hex(),
               'sha256': hashlib.sha256(main+auxiliary).hexdigest()}
@@ -97,7 +115,7 @@ def decode_prepared(result: dict) -> tuple[bytes, bytes]:
     main, auxiliary = decode_ir_payload(result)
     if (result.get('sample_rate') != 48000 or result.get('samples') != 2048
             or result.get('encoding') != 'reversed-float32-le'
-            or result.get('graph') != 'neutral-placeholder' or auxiliary != _AUXILIARY):
+            or result.get('graph') not in _GRAPHS.values()):
         raise ValueError('Prepared IR layout or graph metadata mismatch')
     gain = result.get('gain')
     if (result.get('normalization') not in _NORMALIZATIONS or type(gain) not in (int, float)
@@ -114,6 +132,9 @@ def decode_prepared(result: dict) -> tuple[bytes, bytes]:
     samples = np.frombuffer(main, '<f4')
     if not np.isfinite(samples).all() or np.max(np.abs(samples)) > 16 or not samples.any():
         raise ValueError('Prepared IR requires non-silent, finite samples with magnitude <=16')
+    expected = _AUXILIARY if result['graph'] == _GRAPHS['neutral'] else _response_graph(main)
+    if auxiliary != expected:
+        raise ValueError('Prepared IR graph does not match the audio and graph policy')
     return main, auxiliary
 
 

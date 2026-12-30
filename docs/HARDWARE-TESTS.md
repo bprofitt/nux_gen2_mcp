@@ -77,3 +77,33 @@ following checks passed until they have been observed on the pedal.
    separately and compare again. There is no qualified empty-slot clear.
 6. If anything fails, stop and retain the stage and backup paths. Do not
    deliberately interrupt a physical write to reproduce a synthetic fault.
+
+## 0.4.0 read-only qualification on stock v6.0.5
+
+These checks remain pending. The default CLI connection does not run them.
+Use a new private location for every capture and output. Run each step
+separately so an unexpected response can be reviewed before proceeding.
+
+1. Back up one known stored sound with `tone-backup`. Check the displayed
+   name, paired IR slot and occupied status, then run `tone-compare`. Expect
+   all three preset payloads, audio, graph and metadata to match. Compare
+   also with an existing QuickTone export using `preset-diff` if available.
+2. Run the [manual scene observation](USER-GUIDE.md#observe-a-scene-change)
+   twice in opposite directions, recording the pedal's visible scene. Check
+   CC80 values, position fields and changed parts. Keep the two captures
+   separate and confirm the program remained fixed.
+3. Choose an already populated USER AMP slot with a known local A2-Lite
+   reference. Collect a private capture of `nam-backup` and compare offline
+   with `nam-inspect`. Confirm both metadata replies and 61 addressed chunks.
+   A timeout or header discrepancy is a finding. Do not fill the gap or try a
+   different subcommand. No NAM writes are authorized.
+4. Choose a known COLLECTION cabinet. Capture one `collection-read`, confirm
+   64 distinct audio blocks and compare with its locally prepared source.
+   Inspect the response. A resampling difference may prevent a byte match.
+5. For each capture, run `mg30 analyze-capture DIRECTORY`. Review the
+   aggregate report before sharing. Keep the original traffic, audio,
+   preset archives, model files and photos private.
+
+Optional display qualification requires a separate authorized paired IR
+replacement. Verify the 600 values, the pedal display and audible behavior.
+Retain the original archive. No firmware change is part of these tests.

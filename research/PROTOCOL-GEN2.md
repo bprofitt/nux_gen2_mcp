@@ -48,6 +48,21 @@ dispatch tables, validate ranges, scene selection and chain-edit commands.
 Portable fixtures in the nested repository replace private preset names.
 Original captures and backups remain private and excluded from root Git.
 
+### Comparing stock model numbers across MG-30 variants
+
+The [Scissors QuickTone notes](https://github.com/P13r00/scissors/blob/29be9dac86094f74d2c0a280065e42141ee80dbc/tools/data/model_ids.md)
+distinguish the original MG-30 editor list (type 1, 38 amps) from the MKII
+list (type 7, 44 amps). The notes also cite firmware 1.0.5. Our target is the
+original pedal running GEN2 6.0.5. These comparisons suggest what to verify
+on that pedal and grant no additional write access.
+
+| Block | Evidence and limits |
+|---|---|
+| EFX and DLY | QuickTone list A and the [firmware table](https://github.com/P13r00/scissors/blob/29be9dac86094f74d2c0a280065e42141ee80dbc/tools/data/block_models.tsv) agree on Touch Wah at 15, Full-OD through Turbo OD at 16–20, Duotime at 7 and Phi Delay at 8. List B omits Touch Wah and Duotime, moving Full-OD to 15 and Phi Delay to 7. |
+| AMP and MOD | Amps 36–38 repeat or vary earlier names. MOD 15 reads SUOCTAVE in the editor and MONO OCT in the table. The labels alone cannot identify the model reliably. |
+| WAH | The table numbers the five effects from 0, while the editor starts at 1 after bypass. |
+| IR | The [reference preset parser](https://github.com/P13r00/scissors/blob/29be9dac86094f74d2c0a280065e42141ee80dbc/tools/preset.py) uses six model bits and bit 6 for bypass. Its hypothetical cabinet permutation assigns Swamp Thang to 9, whereas our inherited map uses 21. |
+
 ## Host checks added in 0.3.0
 
 The controller matches the requested program and part even for 0C data.
@@ -60,3 +75,29 @@ Commit ACK payload fields beyond the command and operation remain uninterpreted.
 An already active model 20 is kept when saving a paired IR, avoiding a switch
 that might reset cabinet level and filters. The check uses the existing
 current-buffer read path and makes no additional scene-equivalence claim.
+
+## Offline comparison and scene observation in 0.4.0
+
+A GEN2 QuickTone file is interpreted as 1–128 distinct 9902-byte records,
+based on the [community editor](COMMUNITY-EDITOR.md). Offsets are bytes
+from the start of each record. Programs are zero-based.
+
+| Start | Length | Interpretation |
+|---|---|---|
+| 0 | 4 | Little-endian program |
+| 4 | 426 | Three 142-byte preset parts, converted to 213-byte payloads with the pair codec |
+| 430 | 36 | Little-endian IR status followed by 32 name bytes |
+| 466 | 44 | Opaque |
+| 510 | 8192 | Cabinet audio |
+| 8702 | 1200 | Cabinet graph |
+
+The parser checks every record before filtering. The format has no trusted
+firmware identity or independent checksum. Input digests identify local files.
+Comparisons use raw parts and report any changed payload offsets left after
+masking explained controls. Part numbers are kept separate from scene labels.
+
+The external editor reports incoming CC80 during manual scene changes.
+Observe it passively alongside CC79 and 7E notifications. Each snapshot
+reads the position, three 0C parts and the position again. Reject a snapshot
+whose program or scene field changes during that read. A new program
+between snapshots confounds interpretation. No outgoing scene CC is enabled.

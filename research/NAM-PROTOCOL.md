@@ -57,6 +57,29 @@ kind/slot/subcommand/model type at0..3, offset at4 and total length8192 at8.
 Helper4a4b10 packs at most136 payload bytes plus header into continuous7-bit
 encoding. Metadata writes4ae580 use subcommands3/5; reads4ae2c0 use4/2.
 No wire checksum is established; NAMB's file CRC is not a proven transfer CRC.
-No source-derived full model-weight readback has been found. Do not infer a read
-subcommand by symmetry or treat a successful metadata response as weight verification.
+The earlier QuickTone analysis only established metadata reads. A metadata
+response cannot verify the weights.
 5a6900 is a path comparison utility, not a model converter.
+
+## Experimental full readback in 0.4.0
+
+The [public Linux editor](COMMUNITY-EDITOR.md) documents a distinct
+subcommand 0 weight read. The controller sends only read operation 00 on
+command 58. One 148-byte decoded request holds kind 0, slot 0..9, subcommand
+0, type 0, a little-endian uint32 byte offset, uint32 total 8192 and 136
+zeros. The same continuous 8-to-7-bit LSB codec is used as for metadata.
+
+The host requires data operation 02, a matching kind, slot, subcommand,
+offset and total, canonical packing and the same response type throughout.
+These are acceptance conditions pending a real stock capture. It requests
+60 full 136-byte blocks and the remaining 32 bytes at offset 8160. A fixed
+final buffer must have zero padding. Skipped offsets, changing metadata or
+malformed replies abort the backup. There is no implicit zero fill for data
+that never arrived. Separate metadata reads bracket all 61 chunks.
+
+Comparison to a model takes the 1871 selected float32 weights in little-endian
+order and 708 trailing zeros. It excludes NAMB file headers. Backup-to-backup
+comparison also checks the item type and metadata, allowing the slot address
+to differ. A silent all-zero payload is possible and is flagged. Neither a
+match nor the local SHA-256 digest proves a playable or persistent model.
+There is no selection, upload or restoration operation for NAM slots.

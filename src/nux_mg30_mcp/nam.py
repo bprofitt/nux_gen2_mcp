@@ -223,8 +223,10 @@ def slot_info(transport, slot):
     # slot in byte 1, subcommand 4. GEN2 replies with 140 decoded bytes.
     request = bytes([0, slot, 4]) + bytes(145)
     address = pack_bits(request)[:3]
-    reply = transport.query(HEADER + [0x58, 0] + pack_bits(request),
-                            lambda d: d[:8] == HEADER + [0x58, 2] + address)
+    prefix = HEADER + [0x58, 2] + address
+    reply = transport.query(HEADER + [0x58, 0] + pack_bits(request), lambda d: d[:8] == prefix)
+    if reply[:8] != prefix:
+        raise ValueError('Unexpected NAM metadata reply')
     raw = unpack_bits(reply[5:], 140)
     if raw[:3] != request[:3] or struct.unpack_from('<I', raw, 8)[0] != 128:
         raise ValueError('Unexpected NAM metadata header')

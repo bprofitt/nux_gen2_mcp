@@ -5,7 +5,7 @@ through an MCP host. Browse models and cabinet impulse responses (IRs), check
 tone recipes offline, audition edits over USB MIDI, and save one preset at a
 time with an automatic backup and full readback.
 
-Version **0.3.0** is a source development build. The new workflows have
+Version **0.4.0** is a source development build. The new workflows have
 offline tests. The [hardware record](docs/HARDWARE-TESTS.md) separates earlier
 pedal results from checks still needed for this version.
 
@@ -35,6 +35,10 @@ to confirm its version, Python interpreter, write policy and IR library.
 | Goal | CLI | MCP |
 |---|---|---|
 | Inspect models and a tone recipe offline | `models`, `patch-preview` | `list_models`, `preview_patch` |
+| Search GEN2 control labels offline | `gen2-catalogue` | `gen2_catalogue` |
+| Review QuickTone banks and compare sounds | `quicktone-inspect`, `preset-diff` | `inspect_quicktone_patch`, `diff_presets` |
+| Archive a preset with its paired IR | `tone-backup`, `tone-inspect`, `tone-compare`, `tone-restore` | `backup_tone`, `inspect_tone`, `compare_tone`, `restore_tone_component` |
+| Observe a manual scene change and analyze traffic | `observe-scene`, `analyze-capture` | `observe_scene_change`, `analyze_capture` |
 | Edit the current sound | `select`, `model`, `block`, `knob`, `patch` | `select_preset`, `set_model`, `set_block`, `set_knob`, `apply_patch` |
 | Keep or move one preset | `preset --export`, `import`, `save` | `export_preset`, `import_preset`, `save_preset` |
 | Protect and recover presets | `backup`, `verify`, `restore` | `backup_presets`, `verify_preset`, `restore_preset` |
@@ -42,12 +46,14 @@ to confirm its version, Python interpreter, write policy and IR library.
 | Back up or change a cabinet | `ir-backup`, `ir-upload`, `ir-verify`, `ir-restore` | `backup_ir`, `upload_ir`, `verify_ir`, `restore_ir` |
 | Save with a paired cabinet | `save --ir-slot` | `save_preset_with_ir` |
 | Inspect or convert a NAM locally | `inspect-asset`, `nam-convert` | `inspect_asset`, `convert_nam` |
+| Compare COLLECTION audio (experimental) | `collection-read` | `read_collection_ir` |
+| Back up or compare NAM weights (experimental) | `nam-backup`, `nam-inspect`, `nam-verify` | `backup_nam`, `inspect_nam_backup`, `verify_nam` |
 
 **Writes are single-destination.** Normal mode accepts explicit slots without
 changing environment variables. Preset writes replace the named destination.
 Changing an occupied IR also requires `--replace` or `replace=true`.
 A backup is written before each change. Keep the path returned by the tool.
-A preset backup contains its three parts. Back up the paired custom IR separately.
+A preset backup contains its three parts. Use `tone-backup` to include the paired IR.
 
 Read the [user guide](docs/USER-GUIDE.md) for examples and the
 [asset guide](docs/ASSETS.md) for IR matching, recovery and NAM conversion.
@@ -67,9 +73,10 @@ See [development status](docs/DEVELOPMENT-STATUS.md) for open hardware work.
 ## Limits and testing
 
 The default model catalogue comes from V5. Unqualified selector writes, scene
-switching, parallel routing, IR collection-bank access, empty-slot clearing and
-NAM loading remain disabled. The SVG response is computed from the 2048 audio
-samples. QuickTone's auxiliary graph encoding remains unknown. V5.0.2 is a
+switching, parallel routing, COLLECTION changes, empty-slot clearing and
+NAM loading remain disabled. The optional `ir-prepare --graph response` uses an
+approximate native curve. The new NAM and COLLECTION read paths need physical
+confirmation. See [community editor findings](research/COMMUNITY-EDITOR.md). V5.0.2 is a
 codec target. GEN2 asset operations require the original MG-30 on v6.0.5.
 
 Run `.venv/bin/python -m pytest -q`. Set `MG30_NAM2NAMB` for the optional
