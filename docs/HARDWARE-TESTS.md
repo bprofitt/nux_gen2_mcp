@@ -124,3 +124,17 @@ stage with the revision and sanitized observations. Leave raw evidence local.
 | Optional NAM and COLLECTION | Pending | Known populated sources, two complete reads, correct addressing and local comparison |
 | Local cabinet tools | Pending | Player's own library, chosen blind cabinet, matched playback, original files intact |
 | Scratch pair | Pending | Guarded write and no-op, automatic backups, display and sound, reselect, reboot and verified recovery |
+
+## 0.6.0 stock audio qualification pending
+
+Follow [section 5A of the slippy handoff](SLIPPY-VALIDATION.md#5a-qualify-usb-audio-and-the-iterative-search-on-stock-firmware).
+No software test establishes a physical route. Keep real material private.
+
+| Physical observation | Status | Record separately |
+|---|---|---|
+| Original USB endpoint | Pending | 48 kHz duplex open, channels available, exact stock routing names, no warning |
+| Dry guitar | Pending | Dry isolation by ear, headroom, noise, repeated baseline and second pickup |
+| Reamp | Pending | Same dry file twice, no loopback, processed return, timing and level variation |
+| Temporary knob fit | Pending | Recovery of a known two-unit adjustment, baseline and repeat distance, listening result |
+| End state | Pending | Entire edit buffer, selected program, scene, physical routing and original sound restored |
+| Controller integration | Pending | Confirmed live profile from the visual draft, verified real paired archive and setlist checks |

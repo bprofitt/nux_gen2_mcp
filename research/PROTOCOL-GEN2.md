@@ -110,3 +110,12 @@ ordinary mapped CCs and compare live readback after each edit. External
 CCs are consumed locally. In particular, external CC80 in a sample mapping
 does not send CC80 to the MG-30. Scene changes and free routing remain
 unqualified. See [the stock comparison](../docs/STOCK-FEATURES.md).
+
+## AMP guard for USB fitting in 0.6.0
+
+The reported model number is the live AMP switch masked with 0x3F.
+Reamping introduces no MIDI commands. The search uses only existing
+mapped ordinary AMP controls. Each trial compares all three parts to the
+expected buffer with just the intended knob bits changed. A different
+program, scene field, model or unrelated change stops the run. Identical
+bytes cannot establish which audio channel passed through the amp.

@@ -87,3 +87,28 @@ tracked separately from the results of physical testing.
   cabinet under the library's converted directory.
 - `tone_cli.py` registers offline commands. MCP offers individual tools and
   the `match_guitar_tone` prompt. Neither path downloads remote media.
+
+## Recording and rehearsal in 0.6.0
+
+- `usb_audio.py` opens only a direct, explicitly selected ALSA endpoint.
+  The optional PortAudio callback sends finite blocks from a prepared DI.
+  The capture buffer is never an output source. The controller does not
+  set the hardware's global USB routing or monitor levels.
+- `guitar.py` verifies local pickup profiles and quantifies the gain
+  change between them. The context links ratings in `ir_catalogue.py` with
+  the shape comparison and held-out predictions in `ir_recommend.py`.
+- `studio.py` shares a bounded coordinate search between a five-section
+  local EQ and `reamp.py`. The latter reads all three buffer parts before
+  and after each pass. It delegates temporary named edits to the existing
+  performance guard, tracks the last known and pending buffer and refuses
+  recovery on unrelated changes. No persistent writer is called.
+- `listening.py` renders the comparison using local relative WAV links.
+  `pedalboard.py` builds an offline editor from an export's raw parts.
+  The downloaded profile is revalidated by the controller before use.
+- `history.py` checks archived tones, notes and optional recordings as a
+  versioned unit. Setlist comparison uses recorded levels in playback order.
+  `studio_cli.py` and MCP are adapters for these operations.
+
+The current AMP model number comes directly from the decoded switch.
+This field identifies the controller guard. The mapping of each control
+still needs confirmation on each real device model used in a fit.

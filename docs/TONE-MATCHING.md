@@ -6,6 +6,11 @@ with cabinet simulation bypassed**. Keep the pickup, register and playing
 style comparable. A raw guitar DI lacks the amp response. A take with
 cabinet filtering already applied will apply that filtering twice in an audition.
 
+For a **dry DI**, use [reamping](REAMPING.md) to capture the amp sound.
+For a **finished guitar recording**, use `tone-refine` for a local
+level-matched comparison. Reuse a [guitar profile](GUITAR-CALIBRATION.md)
+context for [learned cabinet preferences](IR-PREFERENCES.md).
+
 ## One request from the player
 
 > Match 01:34–01:44 of my local reference.mp4. Focus on the clean guitar

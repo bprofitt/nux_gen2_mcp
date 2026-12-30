@@ -2,11 +2,14 @@
 
 ## Paste into Codex on slippy
 
-> Validate nux-gen2-mcp 0.5.0 on my original NUX MG-30 running stock GEN2
+> Validate nux-gen2-mcp 0.6.0 on my original NUX MG-30 running stock GEN2
 > v6.0.5. Use bprofitt/nux_gen2_mcp branch codex/gen2-workflow-recovery.
 > Read AGENTS.md and docs/SLIPPY-VALIDATION.md. Preserve my working
-> copies and unsaved sound. Work locally in an isolated checkout. Run all
-> available software and read-only checks, inspect the audit, then run
+> copies and unsaved sound. Work locally in an isolated checkout.
+> Prioritize section 5A after the base read-only audit and buffer checks.
+> Verify dry recording, calibration, two identical reamp passes and
+> recovery of a known two-unit knob change. Use the existing software
+> results. Run the environment checks and inspect the audit, then run
 > reversible checks with me at the pedal. Ask for the exact physical
 > observations you need. Use the existing Phase 2 test authorization only
 > for 32D and its paired occupied IR 127 under the gates below. Leave 32C
@@ -47,7 +50,7 @@ unset MG30_SCRATCH_PRESET MG30_SCRATCH_IR MG30_CHANNEL
 export MG30_DATA_DIR="$RUN/data" MG30_IR_LIBRARY=/home/barton/NUX-MG30/IRs
 export MG30_WRITE_MODE=scratch MG30_SCRATCH_SLOTS=''
 export OPENBLAS_NUM_THREADS=1
-python -m pip install -e '.[dev]'
+python -m pip install -e '.[dev,audio]'
 mg30 doctor
 python -m pytest -q -rs > "$RUN/tests.txt" 2>&1
 test_status=$?
@@ -57,11 +60,16 @@ printf 'pytest exit %s\n' "$test_status"
 
 Check the revision against the handoff commit. If the branch advanced,
 inspect changes or check out that commit detached in this **new** clone.
-Confirm version 0.5.0, the private paths and empty scratch allow-lists.
+Confirm version 0.6.0, the private paths and empty scratch allow-lists.
 Scratch policy blocks persistent saves here. It still permits temporary
 edits and program selection, which can discard the current buffer.
 Do neither during read-only checks.
 
+The repository software checks already ran on three Python versions.
+This local test invocation is an installation check. Optional browser
+tests require Playwright, Node and `MG30_TEST_CHROMIUM` pointing to an
+actual Chromium binary. Missing optional software on slippy does not
+invalidate the offline results. Prioritize the hardware path.
 Use the existing trusted executable for `MG30_NAM2NAMB` if available.
 FFmpeg is optional for video. Record skipped tests and their dependencies.
 Do not install firmware, change system permissions or use sudo. For a missing
@@ -220,6 +228,116 @@ external input directly to the pedal. Skip missing accessories. After a
 failed edit, drift or disconnect, review actual state before any further
 action. Exiting the editor or listener can leave temporary changes.
 
+## 5A. Qualify USB audio and the iterative search on stock firmware
+
+This is the priority hardware work for 0.6.0. It can run independently
+of optional NAM, COLLECTION and external footswitch tests. It requires
+the base audit, a clean buffer and the player at the pedal. This section
+never enables persistent writes. Complete it before the scratch save tests.
+
+### Confirm the physical route
+
+1. Read [USB audio](USB-AUDIO.md) and [reamping](REAMPING.md). Use one
+   original MG-30. Note the existing routing, monitor, input trim, USB
+   levels, scene and output settings so the player can put them back.
+   Record the stock labels exactly. Do not copy MKII settings. Close any
+   application holding the USB ALSA endpoint. Keep monitors low and
+   disable loopback and all input monitoring in other programs.
+2. Run `mg30 audio-devices` and `mg30 state`. Verify the audio and MIDI
+   endpoint are the same physical unit. A successful backend with no
+   approved device is a discovery issue. Inspect ALSA card information
+   locally. Keep identifiers out of reports. Do not substitute default
+   input/output or bypass checks. Use 48 kHz on this build. If the stock
+   endpoint cannot open at this rate, preserve its actual capabilities.
+3. Identify the dry recording input, reamp send and processed return from
+   observed routing and isolated channel meters. Record the evidence
+   privately. Never scan output channels with a test signal. Enter the
+   actual PortAudio index in AUDIO and the one-based channel numbers in
+   DRY, SEND and RETURN. Set PRESET, SCENE and AMP from `mg30 state` using
+   `preset`, `scene` and `blocks.amp.model_number`. Verify the active AMP
+   model, enabled state and controls on the physical pedal. Do not infer
+   wire numbers from the QuickTone UI.
+
+### Capture and calibrate
+
+Choose the physical dry input mode with Barton. Ask for two seconds of
+damped strings, one second to prepare, then an eight-second passage with
+light and strong attacks. Use real instrument and pickup labels with no
+identifiers. The following file labels are examples.
+
+```bash
+mg30 record-di "$RUN/bridge.wav" --device "$AUDIO" --channel "$DRY" --seconds 12 --dry-confirmed
+mg30 guitar-calibrate "$RUN/bridge.wav" 3 11 "Guitar A" Bridge "$RUN/bridge.json" --noise-start 0 --noise-end 2
+mg30 guitar-inspect "$RUN/bridge.json"
+```
+
+Check dry signal by ear, headroom, noise with an open input, attack and
+active level. Repeat with the same pickup and with a second pickup on the
+same input settings. Compare profiles. Report measured level variability
+and whether a gain-adjusted take sounds closer at the same monitoring level.
+Do not classify a gated or muted input as a noise measurement. Do not
+change the guitar or input trim between takes except as recorded.
+
+### Reamp a single take twice
+
+Have Barton change to the stock reamp route. Confirm the processed
+return and isolated send again. No playing during reamp. Let old tails
+decay. New MIDI sessions still perform the normal identity and handshake.
+
+```bash
+mg30 preset current --export "$RUN/pre-audio.json"
+mg30 reamp-run "$RUN/bridge.wav" 3 6 "$RUN/pass-a" --profile "$RUN/bridge.json" \
+  --device "$AUDIO" --send "$SEND" --receive "$RETURN" --ceiling-dbfs -24 --routing-confirmed
+```
+
+Check `return.wav` and `session.json`. Ask whether the player hears
+exactly one processed performance without dry leakage, feedback or
+distortion from clipping. Confirm duration, noise, peak level, timing,
+`possible_dry_return=false` and `original_verified=true`. If acceptable,
+repeat to a new directory `$RUN/pass-b`. Compare the two returns with
+`tone-compare-audio` and record their level, spectral and latency spread.
+This is the reference for normal hardware variation. Check the original
+program, scene and buffer after both passes.
+
+### Validate the search with a known target
+
+Use one verified AMP tone knob with room to move in both directions. The
+example assumes bass. Start from the baseline export. Move that physical
+control exactly two units, verify the expected change, and record a new
+single pass to `$RUN/known` using the identical DI, window and ceiling.
+Restore the original control immediately, export to a new file and verify
+all three parts against pre-audio.json. If uncertain, stop here.
+
+Ask Barton to confirm the temporary search and the physical route.
+The saved recording of the known adjustment is now the reference.
+
+```bash
+mg30 reamp-fit "$RUN/bridge.wav" 3 6 "$RUN/search" --profile "$RUN/bridge.json" \
+  --device "$AUDIO" --send "$SEND" --receive "$RETURN" --ceiling-dbfs -24 \
+  --reference "$RUN/known/return.wav" --ref-start 0 --ref-end 3 \
+  --preset "$PRESET" --scene "$SCENE" --amp "$AMP" --controls bass --step 2 --rounds 1 \
+  --routing-confirmed --edits-confirmed
+mg30 preset current --export "$RUN/post-audio.json"
+mg30 preset-diff "$RUN/pre-audio.json" "$RUN/post-audio.json"
+mg30 state
+```
+
+Require the original program, scene, AMP and all three original payloads
+afterward. Inspect trial settings, both best readings, normal variation
+and `listen.html`. Report whether the known adjustment was recovered.
+Record the target value, chosen value and absolute knob error separately
+from the listening result. In simulation, different settings
+could produce similar scores. A smaller distance alone cannot establish
+recovery of the target control or an audible improvement. If the
+differences are below measured variability, call the outcome inconclusive.
+Only try more controls once one is validated.
+Do not save a result. On any failure keep the private session folder,
+especially original.json, and inspect live state before further action.
+
+Restore the previous physical USB routing and levels. Check the original
+sound with the player. Keep hardware observations separate from the
+offline browser, stream contract and simulation results already recorded.
+
 ## 6. Restricted Phase 2 persistence and recovery
 
 This section changes stored data. Proceed only under the existing Phase 2
@@ -316,7 +434,7 @@ Keep the existing installation until the tested version is ready. Test a
 separate stdio process from `$RUN/venv/bin/nux-gen2-mcp` with explicit
 environment values and empty scratch lists. Confirm `controller_info`,
 `match_guitar_tone`, `recommend_irs` and `preview_performance`. After
-closing other MIDI clients, verify read-only `connect` and `device_state`.
+closing other MIDI clients, verify `list_audio_devices`, the `reamp_workflow` prompt, read-only `connect` and `device_state`.
 Do not leave a real MCP client dependent on a disposable venv. If installing
 into the intended persistent environment, restart its MCP process once and
 check its own reported interpreter, version, library and write policy.

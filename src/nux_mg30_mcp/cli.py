@@ -11,6 +11,7 @@ from . import (
     nam_readback,
     patches,
     preset_diff,
+    studio_cli,
     tone_archive,
     tone_cli,
     workflows,
@@ -28,6 +29,7 @@ def build_parser():
     sub = parser.add_subparsers(dest='command', required=True)
     sub.add_parser('doctor', help='Show the active installation, write policy and IR library offline')
     tone_cli.add_commands(sub)
+    studio_cli.add_commands(sub)
     editor = sub.add_parser('editor', help='Open the terminal editor for the active preset', allow_abbrev=False)
     editor.add_argument('--edit', action='store_true', help='Allow verified temporary edits')
     check = sub.add_parser('qualify-stock', help='Capture a private read-only qualification on v6.0.5',
@@ -350,6 +352,10 @@ def _connected(dev, args):
 
 def _run(args):
     command = args.command
+    if getattr(args, 'studio', False):
+        if args.capture:
+            raise ValueError('Use a separate capture during qualify-stock, outside studio audio sessions')
+        return studio_cli.run(args)
     if hasattr(args, 'offline'):
         return args.offline(args)
     if command == 'editor':
@@ -446,7 +452,7 @@ def main(argv=None):
         print(json.dumps(result, indent=2, allow_nan=False))
         if args.command == 'qualify-stock' and result['status'] != 'passed':
             return 1
-        if (args.command in ('verify', 'bank-inspect', 'ir-verify', 'nam-verify', 'nam-inspect', 'tone-compare', 'collection-read')
+        if (args.command in ('history-list', 'setlist-check', 'verify', 'bank-inspect', 'ir-verify', 'nam-verify', 'nam-inspect', 'tone-compare', 'collection-read')
                 and result.get('verified') is False):
             return 1
         return 0

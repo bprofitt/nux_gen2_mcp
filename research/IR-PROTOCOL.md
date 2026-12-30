@@ -85,3 +85,10 @@ path. An audited qualification expects two stored snapshots totaling four
 metadata reads, 128 audio blocks and 20 graph blocks. A separately requested
 COLLECTION comparison adds 128 audio blocks across two passes. These are
 test expectations. No new IR write framing has been inferred.
+
+## Listener preferences and recorded comparisons in 0.6.0
+
+Shape-based recommendations use normalized library responses and explicit
+ratings from the same pickup context. They change ranking only. History
+compares paired cabinet audio, graph and metadata separately. A measured
+tone match never authorizes selecting or replacing a cabinet.

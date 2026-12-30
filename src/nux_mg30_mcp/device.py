@@ -63,6 +63,10 @@ def _backup_parts(backup_file: str | os.PathLike, program: int) -> list[list[int
     return data[key]
 
 
+class BufferPositionChanged(RuntimeError):
+    """The device changed program or scene field during a multipart read."""
+
+
 class MG30:
     """Stateful connection. `live` mirrors the last known value of every CC (from the device or from us)."""
 
@@ -261,7 +265,7 @@ class MG30:
         parts = self.read_preset(P.CMD_CURRENT, program)
         P.validate_preset(parts, P.CMD_CURRENT, program)
         if self.transport and (self.refresh_position() != program or self.scene != field):
-            raise RuntimeError('Position changed during edit-buffer read. No save or export attempted.')
+            raise BufferPositionChanged('Position changed during edit-buffer read. No save or export attempted.')
         return parts
 
     def export_preset(self, preset: int | str = 'current', output: str | os.PathLike | None = None) -> dict[str, Any]:
@@ -573,6 +577,7 @@ class MG30:
                 if cc in self.live and i < len(labels) and labels[i] not in ("-", ""):
                     v = self.live[cc]
                     knobs[labels[i]] = v & P.SWITCH_VALUE_MASK if labels[i] in SELECTOR_LABELS else v
-            out[key] = {"model": self.model_name(key, sw & P.MODEL_MASK), "on": not bool(sw & P.BYPASS_FLAG),
+            out[key] = {"model": self.model_name(key, sw & P.MODEL_MASK), "model_number": sw & P.MODEL_MASK,
+                        "on": not bool(sw & P.BYPASS_FLAG),
                         "knobs": knobs}
         return out

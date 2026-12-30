@@ -92,3 +92,10 @@ four metadata reads and 122 model reads. Inspect the final block length,
 padding and local weight comparison independently. Source checks remain
 optional, and results without a reference cannot qualify compatibility.
 There is no NAM write operation.
+
+## Recording workflows in 0.6.0
+
+Reamping uses the current sound. A recorded return cannot establish the
+architecture, source or compatibility of a loaded model. Automatic search
+does not load or choose a NAM or alter its stored data. The existing
+experimental reads remain separate from audio qualification.

@@ -1,5 +1,44 @@
 # Development status
 
+## 0.6.0 development build, 2026-12-30
+
+Continues `8a9b668` on `codex/gen2-workflow-recovery`. The [roadmap](ROADMAP.md)
+tracks the recording, calibration, matching, history and pedalboard work.
+The [slippy handoff](SLIPPY-VALIDATION.md) separates the remaining device
+tests from the software results.
+
+**684 tests and one separate benchmark passed on each of Python 3.10,
+3.12 and 3.13** locally, including Chromium, FFmpeg and the real A2-Lite
+converter. Fresh wheel installs on 3.10 and 3.13 exposed 86 MCP tools
+over stdio. Both produced identical A2-Lite and cabinet conversions.
+All 43 packaged Python files matched the tested source.
+
+- The simulated search reused the same DI, found the nearest trial
+  within one unit of an independently chosen bass setting, repeated the
+  measurement and restored the complete original buffer. Tests cover a
+  dropped readback, disconnect, unrelated edit, unexpected scene and an
+  unstable winning candidate.
+- Run the separate synthetic benchmark with
+  `python -m pytest -q -s tests/benchmark_reamp.py`. Twelve searches fit
+  three peaking filters to simulated bass, middle and treble targets.
+  Each simulated capture varied in gain and contained added noise. All
+  twelve fits passed the repeat check and restored every original byte.
+  On an independent noise signal, the median reduction in measured
+  distance was 95.4%. One trial missed a knob setting by eight units
+  despite improving the sound metric. These figures describe a simple
+  filter simulation. They predict neither pedal accuracy nor preference.
+- Real PortAudio 19.6 input and duplex streams ran through isolated ALSA
+  null devices at 48 kHz on three Python runtimes. The production route
+  filter rejected those endpoints. These timings do not describe an MG-30.
+- Offline tests exercised known EQ curves, pickup levels, mismatched and
+  delayed sources, cancellation, preference evaluation, archival integrity
+  and conflicting setlists. A real Chromium session checked both HTML
+  interfaces at desktop and phone widths, including local audio switching,
+  the profile download and its validation.
+- No physical pedal, private tones, paid assets or personal recordings
+  were available here. Hardware tests remain open. No firmware, global
+  setting, NAM loading or COLLECTION write change is included.
+
 ## 0.5.0 development build, 2026-12-30
 
 Continues `0d4ab74` on `codex/gen2-workflow-recovery`. **509 tests passed
@@ -15,24 +54,6 @@ pedal, three known synthetic cabinet responses and a complete synthetic
 | Tone matching | [Time windows, blind shortlist, preference ratings, measured IR search, two-IR blend](TONE-MATCHING.md) | Test on the player's own recordings and library. Compare the chosen cabinet through the physical unit. |
 | Protection | Resumable bank reads, complete tone checksums and optional independent traffic audit | Original stock pedal response counts, timeouts, recovery and power cycling |
 | Firmware boundary | [Scissors comparison](STOCK-FEATURES.md) and local host equivalents | No change to pedal firmware, routing engine, USER AMP loading or COLLECTION writes |
-
-## Suggested next experiments
-
-1. **Calibrate each guitar.** Capture the same short test with neck and
-   bridge pickups at known input levels. Store per-guitar gain and EQ
-   starting points. Test whether switching instruments preserves headroom
-   and pick dynamics.
-2. **Learn by listening.** Use paired blind choices to propose a third
-   cabinet between two favorites. Hold back earlier comparisons to test
-   whether recommendations improve over simple context ratings.
-3. **Repeat a take through the rig.** Explore a low-level reamp workflow on
-   slippy with verified USB channel routing, loop prevention and automatic
-   level matching. Compare every revision against the same dry performance.
-4. **Build a rehearsal set list.** Flag missing cabinets, changes requiring
-   a different scene or model, and volume jumps measured from actual
-   recordings. Keep all transitions manual until switch timing is qualified.
-
-These are proposed experiments. Existing hardware research tasks remain below.
 
 ## 0.4.0 development build, 2026-12-30
 

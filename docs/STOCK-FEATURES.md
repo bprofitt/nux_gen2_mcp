@@ -3,7 +3,7 @@
 This comparison is for the original MG-30 running the stock v6.0.5 build.
 The reference is [Scissors v0.3.0 at 29be9da](https://github.com/P13r00/scissors/tree/29be9dac86094f74d2c0a280065e42141ee80dbc).
 The controller runs on Linux. It installs nothing on the pedal.
-All new 0.5.0 hardware behavior awaits [testing on slippy](SLIPPY-VALIDATION.md).
+New 0.5.0 and 0.6.0 hardware behavior awaits [testing on slippy](SLIPPY-VALIDATION.md).
 
 | Playing goal | Available approach | Boundary |
 |---|---|---|
@@ -19,6 +19,11 @@ All new 0.5.0 hardware behavior awaits [testing on slippy](SLIPPY-VALIDATION.md)
 | Load cabinet WAVs | Native preparation, search, backup, guarded replacement and full readback work with the preset's paired slot. Experimental COLLECTION audio comparison is opt-in. | COLLECTION has a separate address space. Its metadata, graph, selection and write path still need evidence. |
 | Use NAM captures | NUX provides ten USER AMP slots with GEN2. The controller lists names, inspects and converts compatible A2-Lite sources locally and offers experimental readback. | Use the official editor for supported loading. No controller NAM write or selection. No slot has been authorized for testing writes. |
 | Change the startup picture | NUX documents re-uploading a custom boot image with the official workflow. | No native image uploader. Custom main pages and changes to on-pedal controls are outside the stock controller. A firmware bypass gesture has no role here. |
+
+The [offline pedalboard](PEDALBOARD.md) adds a visual layout and draft
+editor. [USB reamping](REAMPING.md) can test temporary AMP settings.
+Two separately recorded returns can be mixed offline. Neither operation
+adds a real-time parallel lane to the pedal.
 
 ## Evidence
 

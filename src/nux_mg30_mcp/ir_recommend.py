@@ -90,7 +90,93 @@ def _relative(bands, band):
     return bands[band] - sum(mids) / len(mids)
 
 
-def _candidate(row, terms, traits, target, weights, ref):
+def _shape(row):
+    """Coordinates whose Euclidean distance equals the weighted RMS shape error."""
+    bands = row['bands_db']
+    total = sum(_WEIGHTS)
+    center = sum(w * v for w, v in zip(_WEIGHTS, bands)) / total
+    return [(v - center) * math.sqrt(w / total) for w, v in zip(_WEIGHTS, bands)]
+
+
+class _Preferences:
+    """Nearest liked and disliked responses in the current library and context."""
+    def __init__(self, rows):
+        # Ratings follow normalized audio. File copies cannot add evidence.
+        self.rated = {r['audio_id']: r for r in rows if r['stars'] is not None}
+        ordered = [self.rated[key] for key in sorted(self.rated)]
+        groups = {'liked': [r for r in ordered if r['stars'] > 3],
+                  'disliked': [r for r in ordered if r['stars'] < 3]}
+        self.summary = {'rated_audio': len(ordered), 'neutral': sum(r['stars'] == 3 for r in ordered),
+                        'liked': len(groups['liked']), 'disliked': len(groups['disliked']),
+                        'active': all(groups.values()), 'maximum_points': 1}
+        self.trees = {}
+        if self.summary['active']:
+            from scipy.spatial import cKDTree
+            for name, examples in groups.items():
+                self.trees[name] = (cKDTree([_shape(r) for r in examples]), examples)
+
+    def predict(self, row, *, hold_out=False):
+        if not hold_out and row['audio_id'] in self.rated:
+            return 0.0, {'basis': 'explicit_rating'}
+        if not self.trees:
+            return 0.0, {'basis': 'missing_contrast'}
+        point = _shape(row)
+        neighbors, similarities = {}, {}
+        for name, (tree, examples) in self.trees.items():
+            # Only the nearest other example is used. The fixed feature
+            # transform and kernel do not fit any parameters on held-out data.
+            distances, indices = tree.query(point, k=2)
+            for distance, i in zip(distances, indices):
+                if i < len(examples) and examples[i]['audio_id'] != row['audio_id']:
+                    neighbors[name] = {'audio_id': examples[i]['audio_id'], 'stars': examples[i]['stars'],
+                                       'distance_db': round(float(distance), 4)}
+                    similarities[name] = math.exp(-.5 * (distance / 3)**2)
+                    break
+            else:
+                return 0.0, {'basis': 'missing_contrast'}
+        points = similarities['liked'] - similarities['disliked']
+        if abs(points) < .05:
+            return 0.0, {'basis': 'inconclusive', **neighbors}
+        return points, {'basis': 'closer_to_liked' if points > 0 else 'closer_to_disliked', **neighbors}
+
+
+def evaluate_preferences(context):
+    """Leave out each non-neutral response and assess the preference term alone."""
+    rows, library = library_entries(context=context)
+    model = _Preferences(rows)
+    counts = model.summary
+    correct = evaluated = missing = 0
+    examples = []
+    eligible = counts['liked'] + counts['disliked']
+    for key in sorted(model.rated):
+        row = model.rated[key]
+        if row['stars'] == 3:
+            continue
+        points, evidence = model.predict(row, hold_out=True)
+        missing += evidence['basis'] == 'missing_contrast'
+        if points:
+            evaluated += 1
+            correct += (points > 0) == (row['stars'] > 3)
+        if len(examples) < 8:
+            examples.append({'audio_id': key, 'stars': row['stars'], 'points': round(points, 4),
+                             'evidence': evidence})
+    if counts['rated_audio'] < 3:
+        status = 'insufficient_ratings'
+    elif not counts['active'] or missing == eligible:
+        status = 'insufficient_contrast'
+    else:
+        status = 'evaluated' if evaluated else 'inconclusive'
+    return {'context': context, 'status': status, 'library': library, **counts,
+            'eligible': eligible, 'evaluated': evaluated, 'correct': correct, 'incorrect': evaluated - correct,
+            'abstained': eligible - evaluated, 'missing_contrast': missing,
+            'accuracy': round(correct / evaluated, 4) if evaluated else None,
+            'coverage': round(evaluated / eligible, 4) if eligible else None, 'examples': examples,
+            'notes': ['Each test hides one distinct audio ID and all its copies. Only ratings in this context count.',
+                      'Accuracy covers predicted likes (4–5) and dislikes (1–2). Check coverage and counts first.',
+                      'This is a local consistency check. Small or one-sided samples can mislead.']}
+
+
+def _candidate(row, terms, traits, target, weights, ref, model):
     words = _tokenize(Path(row['relative']).with_suffix('').as_posix())
     hits, avoided = [], []
     for token, negative in terms:
@@ -109,15 +195,18 @@ def _candidate(row, terms, traits, target, weights, ref):
         tilt = _relative(ref['bands_db'], 5)
         hint = math.tanh(tilt / 8) * math.tanh(_relative(bands, 5) / 8)
     error = _distance(bands, target, weights) if target is not None else None
+    learned, evidence = model.predict(row)
     contributions = {
         'filename': 4.0 * (len(hits) - len(avoided)),
         'tone_words': 3.0 * sum(preference.values()),
         'listener': 1.5 * ((row['stars'] or 3) - 3),
+        'learned_preference': learned,
         'reference_tilt': hint,
         'response_fit': -error if error is not None else 0.0,
     }
     return {**row, 'matched_terms': hits, 'avoided_terms_present': avoided,
             'score': round(sum(contributions.values()), 4),
+            'preference_evidence': evidence,
             'score_components': {k: round(v, 4) for k, v in contributions.items()},
             'relative_db': {name: round(_relative(bands, band), 2)
                             for name, band in [('low', 0), ('body', 1), ('presence', 5), ('top', 6)]},
@@ -138,7 +227,8 @@ def recommend_irs(query='', limit=5, context='', *, like=None, reference=None, s
     take = _window(pre_cab, take_start, take_end, 'pre-cab')
     mode, target, weights = _target(like, ref, take)
     rows, summary = library_entries(context=context)
-    candidates = [_candidate(row, terms, traits, target, weights, ref) for row in rows]
+    model = _Preferences(rows)
+    candidates = [_candidate(row, terms, traits, target, weights, ref, model) for row in rows]
     candidates.sort(key=lambda c: (-c['score'], c['relative'].casefold(), c['relative']))
     seen = set()
     picks = []
@@ -148,18 +238,20 @@ def recommend_irs(query='', limit=5, context='', *, like=None, reference=None, s
             seen.add(row['audio_id'])
             if len(picks) == limit:
                 break
-    notes = ['Scores are relative ranking points. Cabinet gains use the peak band as 0 dB. '
-             'Recording levels use total band energy as 0 dB.',
+    notes = [('Scores are relative ranking points. Cabinet gains use the peak band as 0 dB. '
+             'Recording levels use total band energy as 0 dB.'),
              'Filename hints are unverified. Confirm the top choices on the same pre-cab take before preparing one.']
     if not rows:
         notes.append('No readable WAV cabinets. Check MG30_IR_LIBRARY and the skipped-file examples.')
+    if model.summary['active']:
+        notes.append('Unrated IRs can receive up to one point in either direction from nearby likes and dislikes.')
     if ref:
         notes.append('A mastered mix includes instruments, production and room sound. No cabinet identity is inferred.')
         if take is None:
             notes.append('Reference-only mode uses a weak presence tilt. Supply a pre-cab guitar take for a fit.')
         else:
             notes.append('Shape error assumes similar playing and a comparable amp tone. Smaller is closer.')
-    return {'mode': mode, 'library': summary, 'band_edges_hz': list(BANDS),
+    return {'mode': mode, 'library': summary, 'preference_model': model.summary, 'band_edges_hz': list(BANDS),
             'tone_words': [k if sign > 0 else 'less ' + k for k, sign in traits.items()],
             'unmatched_terms': [t for t, neg in terms if not neg and not any(t in c['matched_terms'] for c in candidates)],
             'context': context, 'candidates': picks, 'reference': ref, 'pre_cab': take, 'notes': notes}

@@ -2,6 +2,14 @@
 
 ## Choose your starting point
 
+- [Capture a dry guitar and reamp it](REAMPING.md). Choose an explicit
+  USB route for physical tests. Use `tone-refine` for offline EQ.
+- [Calibrate a pickup](GUITAR-CALIBRATION.md) and reuse its context in
+  [cabinet preference learning](IR-PREFERENCES.md).
+- [Edit a visual draft](PEDALBOARD.md) in a browser and preview the
+  downloaded profile before trying any changes on the connected pedal.
+- [Keep tone history and check a rehearsal order](HISTORY.md).
+
 - [Match a recording](TONE-MATCHING.md) with local audio or video time
   windows, measured IR recommendations and blind listening tests.
 - [Open the terminal editor](EDITOR.md) to compare the live chain with the

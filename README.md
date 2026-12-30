@@ -5,10 +5,14 @@ through an MCP host. Browse models and cabinet impulse responses (IRs), check
 tone recipes offline, audition edits over USB MIDI, and save one preset at a
 time with an automatic backup and full readback.
 
-Version **0.5.0** is a source development build. The new workflows have
+Version **0.6.0** is a source development build. The new workflows have
 offline tests. The [hardware record](docs/HARDWARE-TESTS.md) separates earlier
 pedal results from checks still needed for this version.
 
+Start with [the roadmap](docs/ROADMAP.md). For the new recording workflow,
+[calibrate a guitar](docs/GUITAR-CALIBRATION.md), then
+[record, reamp and compare the same take](docs/REAMPING.md).
+Use [the offline pedalboard](docs/PEDALBOARD.md) to draft changes visually.
 See [which Scissors features work on stock firmware](docs/STOCK-FEATURES.md),
 [how to match a recording](docs/TONE-MATCHING.md) and the
 [Codex hardware handoff for slippy](docs/SLIPPY-VALIDATION.md).
@@ -29,6 +33,11 @@ Plug in the pedal and run `mg30 ports`, `mg30 connect` and `mg30 state` from
 the activated virtual environment. Connection checks the MG-30 identity,
 firmware, editor negotiation, position and decoded state.
 
+USB audio is optional. On Linux with the PortAudio runtime available, install
+with `python -m pip install -e '.[audio]'` and run `mg30 audio-devices`.
+Read the [routing checklist](docs/USB-AUDIO.md) before playback. The
+default installation supports offline EQ, calibration and listening tests.
+
 For MCP, run the absolute path to `.venv/bin/nux-gen2-mcp` over stdio.
 The command `nux-mg30-mcp` and Python import `nux_mg30_mcp` still work.
 After upgrading, restart the host's server process once. Call `controller_info`
@@ -38,6 +47,13 @@ to confirm its version, Python interpreter, write policy and IR library.
 
 | Goal | CLI | MCP |
 |---|---|---|
+| Capture a dry guitar take | `audio-devices`, `record-di` | `list_audio_devices`, `capture_di` |
+| Profile guitars and pickups | `guitar-calibrate`, `guitar-inspect`, `guitar-compare`, `guitar-match` | `calibrate_guitar`, `inspect_guitar`, `compare_guitars`, `match_guitar` |
+| Reamp through the current sound and refine AMP settings | `reamp-run`, `reamp-fit` | `reamp_take`, `fit_reamp` and the `reamp_workflow` prompt |
+| Fit EQ locally or blend recorded amp returns | `tone-refine`, `dual-amp` | `refine_tone`, `blend_amps` |
+| Evaluate listening preferences | [`ir-preferences`](docs/IR-PREFERENCES.md) | `evaluate_preferences` |
+| Keep [tone versions and setlists](docs/HISTORY.md) | `history-add`, `history-list`, `history-diff`, `setlist-check` | `history_add`, `history_list`, `history_diff`, `check_setlist` |
+| Edit a visual draft offline | `pedalboard` | `render_pedalboard` |
 | Match a local reference window to a pre-cab take | `tone-match`, `tone-analyze`, `tone-compare-audio` | `match_tone`, `analyze_tone_reference`, `compare_tone_audio` |
 | Build a measured IR shortlist and learn preferences | `ir-index`, `ir-recommend`, `ir-rate` | `index_irs`, `recommend_irs`, `rate_ir` |
 | Listen blind and mix two cabinets | `ir-audition`, `ir-reveal`, `ir-blend` | `audition_irs`, `reveal_irs`, `blend_irs` |

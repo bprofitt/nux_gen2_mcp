@@ -67,6 +67,7 @@ def ccs(dev):
 
 def test_sync_reads_models(dev):
     snap = dev.snapshot()
+    assert snap["amp"]["model_number"] == 33
     assert snap["amp"]["model"] == "Vivo" and snap["amp"]["knobs"]["gain"] == 55
 
 

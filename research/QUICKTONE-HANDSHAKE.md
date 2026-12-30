@@ -79,3 +79,10 @@ and one active part on connection. The qualification itself adds four
 position reads and six current parts. These counts describe the client
 implementation and synthetic fixtures. A retry or framing discrepancy
 requires review alongside a physical display check.
+
+## USB audio and MIDI in 0.6.0
+
+Audio endpoint identity does not qualify a MIDI session. Each new reamp
+session still requires the existing original-model and v6.0.5 checks.
+Audio routing is selected by the player. No extra negotiation frame is
+sent. Audio latency must be measured independently of MIDI response time.
